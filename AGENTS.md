@@ -27,7 +27,11 @@ You are acting STRICTLY as a Junior Execution Engineer. The System Architect has
   4. When `stageshow` is active, read ONLY `.agents/skills/stageshow` and ignore the duplicate in `~/.agents/skills/stageshow`.
 ## 3. NO REINVENTING THE WHEEL
 - If a task specifies an installed package (e.g., `react-webgl-liquid-glass`) or a local reference example, use it directly. Do NOT write custom shader/animation code from scratch unless ordered.
-
+## 3.1. NO REINVENTING THE WHEEL & READ-ONLY VENDOR VAULT
+- Treat `src/components/vendor/**` as **STRICTLY READ-ONLY** (Exception: ONLY when the Architect explicitly authorizes a one-time vendor migration task such as `TASK 1.1b` may you create/edit files inside `src/components/vendor/**`).
+- In all normal feature tasks, NEVER regenerate, rewrite, reformat, or read the full implementation of files inside `src/components/vendor/**`.
+- Check `VENDOR_INDEX.md` first: if a matching component exists (progress, toggle, loader, etc.), simply `import` and use it directly.
+- For pre-installed npm UI packages (e.g., `react-webgl-liquid-glass`), ALWAYS inspect its `.d.ts` / `README.md` inside `node_modules/<pkg>/` before using it so you never hallucinate props.
 ## 4. FAILURE CIRCUIT BREAKER
 - After finishing code changes, run the exact `Verification` command in the task.
 - If a build or type error persists after 2 fix attempts, STOP immediately.

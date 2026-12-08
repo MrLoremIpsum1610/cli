@@ -1,0 +1,201 @@
+"use client";
+
+import { useEffect, useId, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import type { Dictionary, Locale } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+interface NavbarProps {
+  locale: Locale;
+  dict: Dictionary;
+}
+
+function BrandMark() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="size-6 shrink-0 text-zinc-100"
+    >
+      <path
+        d="M12 2.75L20 7.37V16.63L12 21.25L4 16.63V7.37L12 2.75Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12 7.25L16.1 12L12 16.75L7.9 12L12 7.25Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function Navbar({ locale, dict }: NavbarProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileMenuId = useId();
+  const pathname = usePathname() || `/${locale}`;
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
+  const navLinks = [
+    { href: `/${locale}#features`, label: dict.nav.features, isAnchor: true },
+    { href: `/${locale}#pricing`, label: dict.nav.pricing, isAnchor: true },
+    { href: `/${locale}/blog`, label: dict.nav.blog, isAnchor: false },
+    { href: `/${locale}/dashboard`, label: dict.nav.dashboard, isAnchor: false },
+  ] as const;
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#09090b]/80 backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 ps-4 pe-4 sm:ps-6 sm:pe-6">
+        <Link
+          href={`/${locale}`}
+          className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-90"
+        >
+          <BrandMark />
+          <span>{dict.appName}</span>
+        </Link>
+
+        <nav
+          aria-label={dict.nav.ariaLabel}
+          className="hidden items-center gap-6 md:flex lg:gap-8"
+        >
+          {navLinks.map((item) => {
+            const isActive =
+              !item.isAnchor &&
+              (pathname === item.href || pathname.startsWith(`${item.href}/`));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "whitespace-nowrap text-sm font-medium transition-colors",
+                  isActive
+                    ? "text-zinc-50"
+                    : "text-zinc-400 hover:text-zinc-100"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="hidden shrink-0 items-center gap-2 md:flex lg:gap-3">
+          <LocaleSwitcher
+            currentLocale={locale}
+            ariaLabel={dict.switcher.label}
+            labels={{ fa: dict.switcher.fa, en: dict.switcher.en }}
+          />
+          <Link
+            href={`/${locale}/login`}
+            className="inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-lg ps-3 pe-3 py-1.5 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            {dict.nav.login}
+          </Link>
+          <Link
+            href={`/${locale}/register`}
+            className="inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-lg bg-zinc-100 ps-4 pe-4 py-1.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
+          >
+            {dict.nav.getStarted}
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-controls={mobileMenuId}
+          aria-label={mobileOpen ? dict.nav.closeMenu : dict.nav.openMenu}
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#121215] text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white md:hidden"
+        >
+          {mobileOpen ? (
+            <X className="size-5" aria-hidden="true" />
+          ) : (
+            <Menu className="size-5" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+
+      {mobileOpen ? (
+        <div
+          id={mobileMenuId}
+          className="border-t border-white/10 bg-[#09090b]/95 ps-4 pe-4 pb-5 pt-3 backdrop-blur-md md:hidden"
+        >
+          <nav
+            aria-label={dict.nav.mobileAriaLabel}
+            className="flex flex-col gap-1"
+          >
+            {navLinks.map((item) => {
+              const isActive =
+                !item.isAnchor &&
+                (pathname === item.href || pathname.startsWith(`${item.href}/`));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    "flex min-h-10 items-center rounded-lg ps-3 pe-3 py-2 text-start text-sm font-medium transition-colors",
+                    isActive
+                      ? "bg-white/10 text-zinc-50"
+                      : "text-zinc-300 hover:bg-white/5 hover:text-zinc-50"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-4">
+            <div className="flex items-center justify-between gap-3">
+              <LocaleSwitcher
+                currentLocale={locale}
+                ariaLabel={dict.switcher.label}
+                labels={{ fa: dict.switcher.fa, en: dict.switcher.en }}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Link
+                href={`/${locale}/login`}
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex min-h-10 items-center justify-center rounded-lg border border-white/10 bg-[#121215] ps-3 pe-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white"
+              >
+                {dict.nav.login}
+              </Link>
+              <Link
+                href={`/${locale}/register`}
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-zinc-100 ps-3 pe-3 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
+              >
+                {dict.nav.getStarted}
+              </Link>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </header>
+  );
+}

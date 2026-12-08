@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Vazirmatn } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Toaster } from "sonner";
+import { Navbar } from "@/components/layout/navbar";
 import {
   getDictionary,
   getDirection,
@@ -67,6 +68,7 @@ export default async function LocaleLayout({
   }
 
   const dir = getDirection(locale);
+  const dict = getDictionary(locale);
 
   return (
     <html
@@ -75,6 +77,7 @@ export default async function LocaleLayout({
       className={cn(vazirmatn.variable, inter.variable, "dark")}
     >
       <body className="min-h-dvh bg-canvas font-sans text-foreground antialiased">
+        <Navbar locale={locale} dict={dict} />
         {children}
         <Toaster theme="dark" dir={dir} position="bottom-center" />
       </body>

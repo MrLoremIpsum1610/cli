@@ -14,6 +14,18 @@ export interface Dictionary {
     fa: string;
     en: string;
   };
+  nav: {
+    ariaLabel: string;
+    mobileAriaLabel: string;
+    openMenu: string;
+    closeMenu: string;
+    features: string;
+    pricing: string;
+    blog: string;
+    dashboard: string;
+    login: string;
+    getStarted: string;
+  };
 }
 
 const dictionaries: Record<Locale, Dictionary> = {
@@ -25,6 +37,18 @@ const dictionaries: Record<Locale, Dictionary> = {
       fa: "فارسی",
       en: "English",
     },
+    nav: {
+      ariaLabel: "ناوبری اصلی",
+      mobileAriaLabel: "منوی موبایل",
+      openMenu: "باز کردن منو",
+      closeMenu: "بستن منو",
+      features: "امکانات",
+      pricing: "تعرفه",
+      blog: "بلاگ",
+      dashboard: "داشبورد",
+      login: "ورود",
+      getStarted: "شروع رایگان",
+    },
   },
   en: {
     appName: "NexusAI",
@@ -33,6 +57,18 @@ const dictionaries: Record<Locale, Dictionary> = {
       label: "Select language",
       fa: "فارسی",
       en: "English",
+    },
+    nav: {
+      ariaLabel: "Primary navigation",
+      mobileAriaLabel: "Mobile navigation",
+      openMenu: "Open menu",
+      closeMenu: "Close menu",
+      features: "Features",
+      pricing: "Pricing",
+      blog: "Blog",
+      dashboard: "Dashboard",
+      login: "Login",
+      getStarted: "Get Started",
     },
   },
 };

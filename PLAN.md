@@ -55,79 +55,96 @@ Do NOT install all packages upfront. Install ONLY the packages explicitly listed
 
 ---
 
-## TASK 1.1: Atomic Component — Bilingual Navbar with Language Switcher
+---
 
-> 🚦 **SKILL GATE:**
-> - **ACTIVE SKILL:** `.agents/skills/stageshow` (also keep logical RTL/LTR rules from Task 0.1)
-> - **DISABLED SKILLS:** ALL `antislop*` skills, global `stageshow`
-> - **SKILL TRANSITION:** Switch primary focus from `modern-web-guidance` to `.agents/skills/stageshow` for product-grade UI spacing, visual hierarchy, and chrome polish.
+## TASK 1.1: Atomic Component — Product-Grade Bilingual Navbar
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILL:** `.agents/skills/stageshow/SKILL.md` + `.agents/skills/stageshow/references/craft.md` ONLY (do NOT scan all `examples/` folders)
+> - **DISABLED SKILLS:** ALL `antislop*` skills, `modern-web-guidance`, global `stageshow`
+> - **SKILL TRANSITION:** Switch from `modern-web-guidance` to `.agents/skills/stageshow` for product-grade UI hierarchy and chrome polish.
 
 ### Allowed Scope
-- CREATE: `src/components/layout/Navbar.tsx`
-- EDIT: `src/app/layout.tsx` (mount Navbar only), `src/lib/i18n.ts` (add nav labels if missing)
+- CREATE: `src/components/layout/navbar.tsx`
+- EDIT: `src/app/[locale]/layout.tsx` (mount Navbar above `{children}`), `src/lib/i18n.ts` (add nav & CTA keys for `fa` and `en`)
 
 ### Exact Instructions
-1. Build a sticky top navigation bar (`height: 64px`) with subtle backdrop blur and hairline bottom border.
-2. Layout (using flexbox logical ordering so it mirrors automatically in RTL/LTR):
-   - Start: Minimal geometric brand mark + brand name (`NexusAI` / `نکسوس ای‌آی`).
-   - Center: 4 clean links (`Features`, `Pricing`, `Blog`, `Dashboard`) — hidden on mobile behind a clean menu button.
-   - End: Compact `FA / EN` toggle pill + `Login` ghost button + `Get Started` primary button.
-3. No bloated dropdown menus, no fake notification badges, no clutter.
+1. Reuse the existing `src/components/locale-switcher.tsx` inside the Navbar (do NOT recreate locale switching logic).
+2. Build `src/components/layout/navbar.tsx` (Client Component only for mobile drawer toggle; keep layout clean and lightweight):
+   - Sticky top bar (`h-16`), `backdrop-blur-md`, translucent `#09090b/80` background, subtle hairline bottom border (`border-b border-white/10`).
+   - Use logical CSS classes (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`) so RTL (`/fa`) and LTR (`/en`) mirror automatically.
+   - **Start:** Crisp geometric SVG brand logo + `NexusAI` / `نکسوس ای‌آی` linking to `/${locale}`.
+   - **Center (desktop):** 4 clean links (`Features` / `امکانات`, `Pricing` / `تعرفه`, `Blog` / `بلاگ`, `Dashboard` / `داشبورد`) pointing to `/${locale}#features`, `/${locale}#pricing`, `/${locale}/blog`, `/${locale}/dashboard`.
+   - **End:** Existing `<LocaleSwitcher />` + ghost `Login` / `ورود` link (`/${locale}/login`) + high-contrast primary `Get Started` / `شروع رایگان` button (`/${locale}/register`).
+   - **Mobile (< md):** Clean hamburger toggle button that opens a minimal full-width dropdown panel containing the links, locale switcher, and auth buttons.
+3. Mount `<Navbar locale={locale} dict={dict} />` inside `src/app/[locale]/layout.tsx` cleanly.
 
 ### Hard Rules
-- Do NOT touch `LanguageContext.tsx` or create the Hero section in this task.
+- NEVER run `npm install`.
+- Do NOT touch `src/app/[locale]/page.tsx` yet (Hero is TASK 1.2).
+- No bloated mega-menus, no fake notification bells, no rainbow gradients.
 
 ### Verification
-- Run `npm run build`.
+- Run `npm run typecheck` AND `npm run build` (`next build --webpack`). Both must PASS.
 
 ---
 
-## TASK 1.2: Atomic Component — Hero Section with Liquid Glass Accent
+## TASK 1.2: Atomic Component — Dark SaaS Hero with Liquid Glass Interactive Card
 
-> 🚦 **SKILL GATE:**
-> - **ACTIVE SKILL:** `.agents/skills/stageshow`
-> - **DISABLED SKILLS:** ALL `antislop*` skills, `modern-web-guidance`
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILL:** `.agents/skills/stageshow/references/craft.md` + `.agents/skills/stageshow/examples/dark-hero/hero.css` (reference for spacing/contrast/visual weight ONLY; write Tailwind CSS)
+> - **DISABLED SKILLS:** ALL `antislop*` skills, `modern-web-guidance`, global `stageshow`
 > - **SKILL TRANSITION:** Keep `.agents/skills/stageshow` active.
 
 ### Allowed Scope
-- CREATE: `src/components/home/HeroSection.tsx`, `src/components/home/HeroGlassCard.tsx`
-- EDIT: `src/app/page.tsx`, `src/lib/i18n.ts`
+- CREATE: `src/components/home/hero-section.tsx`, `src/components/home/hero-glass-card.tsx`
+- EDIT: `src/app/[locale]/page.tsx` (replace smoke test card with `HeroSection`), `src/lib/i18n.ts` (add sharp, non-cliché Persian & English Hero copy)
 
 ### Exact Instructions
-1. Create `HeroGlassCard.tsx` as a Client Component (`'use client'`) that wraps a compact interactive AI prompt/metrics preview card using `react-webgl-liquid-glass`.
-   - Wrap the WebGL glass component in a graceful fallback container (CSS glassmorphism fallback for devices without WebGL or mobile performance throttling).
-   - Use ONLY ONE WebGL glass surface in the entire Hero to protect GPU performance.
-2. Create `HeroSection.tsx`:
-   - Crisp typographic hierarchy: single short badge, high-contrast H1 headline (max 2 lines), concise 1-sentence subtitle, and 2 CTAs (Primary + Secondary).
-   - Place `HeroGlassCard` alongside (desktop 2-column grid) or below (mobile) with generous whitespace — NO cramped boxes, NO generic purple-blue AI gradients.
-3. Mount `HeroSection` inside `src/app/page.tsx`.
+1. Create `src/components/home/hero-glass-card.tsx` (`'use client'`):
+   - Dynamically load or safely mount `react-webgl-liquid-glass` on the client (avoid SSR `window`/`WebGL` crashes) with an ErrorBoundary or CSS `backdrop-blur` glass fallback if WebGL is unavailable.
+   - Use ONLY ONE WebGL liquid-glass surface to protect mobile GPU performance.
+   - Inside the showcase card, render a realistic AI Workspace preview artifact (not fake lorem ipsum): a live prompt/response status bar, model latency badge (`42ms`), token throughput meter, and a clean interactive toggle between 2 real use-case tabs (e.g., "Code Audit" / "تحلیل کد" and "API Pipeline" / "پایپ‌لاین API").
+2. Create `src/components/home/hero-section.tsx`:
+   - Asymmetric 2-column layout on desktop (`lg:grid-cols-12`, 7 cols copy + 5 cols `HeroGlassCard`), clean vertical stack on mobile, generous vertical breathing room.
+   - Subtle architectural radial background glow (refined zinc/emerald or crisp neutral studio lighting — NO generic purple-pink AI slop gradients).
+   - Hierarchy: 1 compact pill badge (e.g., `v2.4 Engine · Crypto & Global Billing`), bold high-contrast H1 (max 2 lines, tight tracking for EN, comfortable line-height for FA), crisp 1–2 sentence value proposition, 2 CTAs (Primary + Secondary), and a subtle trust strip showing supported settlement/ecosystem marks (reference `.agents/skills/stageshow/kit/brands/` SVGs such as Tether/USDC/GitHub).
+3. Replace the temporary smoke test in `src/app/[locale]/page.tsx` with `<HeroSection locale={locale} dict={dict} />`.
 
 ### Hard Rules
-- Do NOT invent custom WebGL shaders; import directly from `react-webgl-liquid-glass`.
-- Do NOT build Features, Pricing, or Footer in this task.
+- NEVER run `npm install`.
+- Do NOT write custom WebGL shaders from scratch; use the installed `react-webgl-liquid-glass` package.
+- Do NOT build Features Bento, Pricing, or Footer in this task.
 
 ### Verification
-- Run `npm run build` and confirm clean compilation with SSR safety for the WebGL client component.
+- Run `npm run typecheck` AND `npm run build`. Both must PASS with zero SSR/WebGL errors.
 
 ---
 
-## TASK 1.3: Home Page — Bento Features Grid & Clean Footer
+## TASK 1.3: Home Page — Dark Bento Features Grid, Pricing Teaser & Footer
 
-> 🚦 **SKILL GATE:**
-> - **ACTIVE SKILL:** `.agents/skills/stageshow` + `~/.agents/skills/modern-web-guidance` (CSS Grid / Container Queries only)
-> - **DISABLED SKILLS:** ALL `antislop*` skills
-> - **SKILL TRANSITION:** Re-enable `modern-web-guidance` strictly for modern responsive CSS Grid & Container Queries alongside `stageshow`.
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILL:** `.agents/skills/stageshow/references/bento.md` + `.agents/skills/stageshow/examples/dark-bento/bento.css` + `~/.agents/skills/modern-web-guidance` (CSS Grid / Container Queries only)
+> - **DISABLED SKILLS:** ALL `antislop*` skills, global `stageshow`
+> - **SKILL TRANSITION:** Re-enable `modern-web-guidance` strictly alongside `stageshow/bento.md` for modern responsive grids.
 
 ### Allowed Scope
-- CREATE: `src/components/home/FeaturesBento.tsx`, `src/components/layout/Footer.tsx`
-- EDIT: `src/app/page.tsx`, `src/lib/i18n.ts`
+- CREATE: `src/components/home/features-bento.tsx`, `src/components/home/pricing-section.tsx`, `src/components/layout/footer.tsx`
+- EDIT: `src/app/[locale]/page.tsx`, `src/app/[locale]/layout.tsx` (mount Footer), `src/lib/i18n.ts`
 
 ### Exact Instructions
-1. Build `FeaturesBento.tsx` inspired by `dark-bento` product aesthetics:
-   - Asymmetric 4-card Bento Grid (2 wide cards, 2 compact cards) on desktop; clean single-column stack on mobile.
-   - Each card shows a realistic mini UI artifact (e.g., live token latency bar, bilingual prompt switch, API status indicator, team role badge) — NOT empty icon+text generic cards.
-2. Build a minimal 3-column `Footer.tsx` with bilingual copyright and language toggle sync.
-3. Mount both below `HeroSection` in `src/app/page.tsx`.
+1. Build `src/components/home/features-bento.tsx` (`id="features"`):
+   - Asymmetric 4-card dark Bento Grid (12-column desktop: row 1 = `7 + 5`, row 2 = `5 + 7`; 1-column mobile) with crisp `1px` borders (`border-white/10`) and `#121215` elevated surfaces.
+   - Every card must display a concrete mini UI artifact (e.g., bilingual RTL/LTR live diff preview, real-time API latency sparkline/bars, role-based access badges, instant USDT/USDC crypto checkout preview) — NO generic empty icon+paragraph boxes.
+2. Build `src/components/home/pricing-section.tsx` (`id="pricing"`):
+   - 3 clean tiers (Starter / Pro / Enterprise) with a monthly/annual toggle and clear badge indicating support for both Card & Crypto (`USDT` / `USDC`) billing.
+3. Build `src/components/layout/footer.tsx`:
+   - Minimal 3-column architectural footer with links, locale sync, and bilingual copyright.
+4. Mount `FeaturesBento` and `PricingSection` below `HeroSection` in `src/app/[locale]/page.tsx`, and mount `Footer` in `src/app/[locale]/layout.tsx`.
+
+### Hard Rules
+- NEVER run `npm install`.
+- Do NOT modify `Navbar` or `HeroSection`.
 
 ### Verification
-- Run `npm run build`.
+- Run `npm run typecheck` AND `npm run build`. Both must PASS.
