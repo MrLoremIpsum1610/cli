@@ -185,6 +185,155 @@ export interface Dictionary {
       genericError: string;
     };
   };
+  admin: {
+    pageTitle: string;
+    title: string;
+    subtitle: string;
+    adminBadge: string;
+    navOverview: string;
+    navWorkspace: string;
+    kpis: {
+      mrrTitle: string;
+      mrrSub: string;
+      pendingCrypto: string;
+      volumeTitle: string;
+      requestsUnit: string;
+      slaTitle: string;
+      avgLatencyLabel: string;
+      workspacesTitle: string;
+      activeKeysLabel: string;
+    };
+    charts: {
+      uptimeTitle: string;
+      uptimeSubtitle: string;
+      throughputTitle: string;
+      throughputSubtitle: string;
+      metricTokens: string;
+      metricRequests: string;
+      tokensSeriesName: string;
+      requestsSeriesName: string;
+      latencyTitle: string;
+      latencySubtitle: string;
+      revenueCardTitle: string;
+      revenueCardSubtitle: string;
+      quixRevenueTitle: string;
+      quixRevenueSubtitle: string;
+      quixRevenueTotalLabel: string;
+      confirmedLabel: string;
+      pendingLabel: string;
+      assetsCardTitle: string;
+      assetsCardSubtitle: string;
+      quixAssetTitle: string;
+      quixAssetSubtitle: string;
+      quixAssetTotalLabel: string;
+      reqUnit: string;
+      errUnit: string;
+      statusLabels: {
+        label: string;
+        tableCaption: string;
+        period: string;
+        status: string;
+        details: string;
+        legend: string;
+        inspect: string;
+        empty: string;
+        operational: string;
+        degraded: string;
+        outage: string;
+        maintenance: string;
+        unknown: string;
+      };
+      barLabels: {
+        label: string;
+        inspect: string;
+        noData: string;
+        missing: string;
+        dataCaption: string;
+        category: string;
+        total: string;
+        series: string;
+        seriesValue: string;
+        totalValue: string;
+      };
+      volumeLabels: {
+        label: string;
+        unit: string;
+        empty: string;
+        inspect: string;
+        caption: string;
+        priceRange: string;
+        volume: string;
+        share: string;
+        level: string;
+        range: string;
+        amount: string;
+        shareOfTotal: string;
+        poc: string;
+        pocBadge: string;
+        inside: string;
+        outside: string;
+        totalVolume: string;
+        valueArea: string;
+        shareOfVolume: string;
+      };
+    };
+    controls: {
+      title: string;
+      subtitle: string;
+      offLabel: string;
+      onLabel: string;
+      activeState: string;
+      pausedState: string;
+      updatedPrefix: string;
+      flagUpdated: string;
+      flagError: string;
+      flagsMeta: {
+        crypto_webhooks_enabled: {
+          title: string;
+          description: string;
+        };
+        edge_autoscaling: {
+          title: string;
+          description: string;
+        };
+      };
+    };
+    invoices: {
+      title: string;
+      subtitle: string;
+      empty: string;
+      confirmed: string;
+      pending: string;
+      expired: string;
+    };
+    usersTable: {
+      title: string;
+      subtitle: string;
+      caption: string;
+      scrollHint: string;
+      colUser: string;
+      colPlan: string;
+      colRole: string;
+      colQuota: string;
+      colKeys: string;
+      youBadge: string;
+      selfRoleLocked: string;
+      planLabelPrefix: string;
+      roleLabelPrefix: string;
+      updateSuccess: string;
+      updateError: string;
+      saving: string;
+      plans: {
+        STARTER: string;
+        PRO: string;
+        ENTERPRISE: string;
+      };
+      roles: {
+        USER: string;
+        ADMIN: string;
+      };
+    };
+  };
 }
 
 const dictionaries: Record<Locale, Dictionary> = {
@@ -430,6 +579,155 @@ const dictionaries: Record<Locale, Dictionary> = {
         genericError: "خطایی هنگام پردازش درخواست رخ داد.",
       },
     },
+    admin: {
+      pageTitle: "پنل مدیریت | نکسوس ای‌آی",
+      title: "کنسول عملیات و مدیریت دسترسی",
+      subtitle: "پایش مصرف توکن، پایداری سرویس، جریان تسویه رمزارز و مدیریت سطح دسترسی کاربران.",
+      adminBadge: "مدیر کل",
+      navOverview: "نمای کل سیستم",
+      navWorkspace: "پنل کاربری من",
+      kpis: {
+        mrrTitle: "درآمد ماهانه اشتراک‌ها",
+        mrrSub: "تسویه رمزارزی تاییدشده:",
+        pendingCrypto: "در انتظار شبکه:",
+        volumeTitle: "حجم پردازش ۱۴ روز اخیر",
+        requestsUnit: "درخواست ثبت‌شده",
+        slaTitle: "پایداری سرویس (۳۰ بازه)",
+        avgLatencyLabel: "میانگین تأخیر:",
+        workspacesTitle: "فضاهای کاری ثبت‌شده",
+        activeKeysLabel: "کلید API فعال:",
+      },
+      charts: {
+        uptimeTitle: "وضعیت پایداری نودها و وب‌هوک‌ها در ۳۰ بازه اخیر",
+        uptimeSubtitle: "بازبینی وضعیت پاسخ‌دهی مسیرهای اجرا و تاییدیه پرداخت در ۱۴ روز گذشته",
+        throughputTitle: "روند مصرف روزانه در ۱۴ روز اخیر",
+        throughputSubtitle: "برای بررسی جهش ترافیک بین توکن مصرفی و تعداد درخواست جابه‌جا شوید",
+        metricTokens: "توکن مصرفی",
+        metricRequests: "تعداد درخواست",
+        tokensSeriesName: "توکن پردازش‌شده",
+        requestsSeriesName: "درخواست API",
+        latencyTitle: "توزیع تراکم تأخیر پاسخ‌دهی (۴۰ تا ۳۲۰ میلی‌ثانیه)",
+        latencySubtitle: "نقطه تمرکز اصلی پاسخ‌ها (POC) و محدوده پرتراکم درخواست‌ها",
+        revenueCardTitle: "جریان تسویه رمزارزی",
+        revenueCardSubtitle: "مقایسه مبالغ تاییدشده با فاکتورهای در انتظار شبکه",
+        quixRevenueTitle: "تسویه رمزارزی ۱۲ روزه",
+        quixRevenueSubtitle: "تاییدشده در برابر در انتظار",
+        quixRevenueTotalLabel: "تسویه تاییدشده",
+        confirmedLabel: "تاییدشده",
+        pendingLabel: "در انتظار",
+        assetsCardTitle: "سهم دارایی‌های پرداخت",
+        assetsCardSubtitle: "تفکیک حجم دلاری فاکتورها بر اساس استیبل‌کوین",
+        quixAssetTitle: "ترکیب استیبل‌کوین‌ها",
+        quixAssetSubtitle: "حجم دلاری فاکتورها",
+        quixAssetTotalLabel: "مجموع فاکتورها",
+        reqUnit: "درخواست",
+        errUnit: "خطا",
+        statusLabels: {
+          label: "تاریخچه پایداری سرویس",
+          tableCaption: "داده‌های پایداری سرویس",
+          period: "بازه زمانی",
+          status: "وضعیت",
+          details: "جزئیات",
+          legend: "راهنمای وضعیت",
+          inspect: "{label}: بررسی بازه",
+          empty: "داده‌ای برای پایداری ثبت نشده است",
+          operational: "پایدار",
+          degraded: "کندی یا محدودیت نرخ",
+          outage: "اختلال",
+          maintenance: "نگهداری",
+          unknown: "بدون داده",
+        },
+        barLabels: {
+          label: "نمودار مصرف روزانه",
+          inspect: "{label}: بررسی جزئیات روز",
+          noData: "داده‌ای ثبت نشده است",
+          missing: "بدون داده",
+          dataCaption: "داده‌های {label}",
+          category: "تاریخ",
+          total: "مجموع",
+          series: "سری",
+          seriesValue: "{name}: {value}",
+          totalValue: "مجموع {value}",
+        },
+        volumeLabels: {
+          label: "پروفیل توزیع تأخیر",
+          unit: "درخواست",
+          empty: "داده‌ای از تأخیر ثبت نشده است",
+          inspect: "{label}: بررسی بازه تأخیر",
+          caption: "داده‌های {label}",
+          priceRange: "بازه تأخیر",
+          volume: "تعداد ({unit})",
+          share: "سهم",
+          level: "بازه",
+          range: "{low} تا {high}",
+          amount: "{volume} {unit}",
+          shareOfTotal: "{share} از کل",
+          poc: "اوج تراکم (POC)",
+          pocBadge: "اوج",
+          inside: "در محدوده اصلی",
+          outside: "خارج از محدوده اصلی",
+          totalVolume: "کل درخواست‌ها",
+          valueArea: "محدوده تراکم · هدف {target}%",
+          shareOfVolume: "{share} از ترافیک",
+        },
+      },
+      controls: {
+        title: "تنظیمات عملیاتی سیستم",
+        subtitle: "کنترل آنی قابلیت‌های زیرساخت در پایگاه‌داده",
+        offLabel: "قطع",
+        onLabel: "وصل",
+        activeState: "فعال",
+        pausedState: "متوقف",
+        updatedPrefix: "آخرین تغییر:",
+        flagUpdated: "تنظیم سیستم ذخیره شد.",
+        flagError: "به‌روزرسانی تنظیم ناموفق بود و به حالت قبل بازگشت.",
+        flagsMeta: {
+          crypto_webhooks_enabled: {
+            title: "تسویه خودکار وب‌هوک رمزارز",
+            description: "پردازش و ارتقای آنی پلن پس از تایید امضای HMAC فاکتورهای USDT و USDC.",
+          },
+          edge_autoscaling: {
+            title: "مقیاس‌پذیری خودکار نودهای مرزی",
+            description: "توزیع پویا و جابه‌جایی ترافیک میان نواحی EU، US و ME در زمان اوج مصرف.",
+          },
+        },
+      },
+      invoices: {
+        title: "آخرین فاکتورهای رمزارزی",
+        subtitle: "دفتر کل تراکنش‌های TRC-20 و ERC-20",
+        empty: "هنوز فاکتوری ثبت نشده است.",
+        confirmed: "تاییدشده",
+        pending: "در انتظار",
+        expired: "منقضی",
+      },
+      usersTable: {
+        title: "کاربران و سطح دسترسی (RBAC)",
+        subtitle: "مدیریت پلن و نقش کاربران؛ تغییر نقش مدیر فعال برای جلوگیری از قفل شدن دسترسی بسته است.",
+        caption: "فهرست کاربران و سطوح دسترسی سیستم",
+        scrollHint: "در صفحه‌های کوچک جدول به صورت افقی اسکرول می‌شود",
+        colUser: "کاربر",
+        colPlan: "پلن اشتراک",
+        colRole: "نقش",
+        colQuota: "مصرف / سهمیه",
+        colKeys: "کلیدها",
+        youBadge: "شما",
+        selfRoleLocked: "نقش حساب مدیر فعال قابل کاهش نیست",
+        planLabelPrefix: "تغییر پلن برای",
+        roleLabelPrefix: "تغییر نقش برای",
+        updateSuccess: "تغییرات حساب کاربری ذخیره شد.",
+        updateError: "به‌روزرسانی حساب کاربری انجام نشد.",
+        saving: "در حال ذخیره...",
+        plans: {
+          STARTER: "Starter (پایه)",
+          PRO: "Pro (حرفه‌ای)",
+          ENTERPRISE: "Enterprise (سازمانی)",
+        },
+        roles: {
+          USER: "کاربر (USER)",
+          ADMIN: "مدیر کل (ADMIN)",
+        },
+      },
+    },
   },
   en: {
     appName: "NexusAI",
@@ -672,6 +970,155 @@ const dictionaries: Record<Locale, Dictionary> = {
         validationFailed: "Please review the highlighted fields.",
         networkError: "Unable to reach the server. Please try again.",
         genericError: "Something went wrong. Please try again.",
+      },
+    },
+    admin: {
+      pageTitle: "Admin Console | NexusAI",
+      title: "Operations & RBAC Console",
+      subtitle: "Monitor token throughput, service SLA, crypto settlement flow, and workspace permissions.",
+      adminBadge: "Admin",
+      navOverview: "Overview",
+      navWorkspace: "User Workspace",
+      kpis: {
+        mrrTitle: "Active Plan MRR",
+        mrrSub: "Confirmed crypto:",
+        pendingCrypto: "Pending settlement:",
+        volumeTitle: "14-Day Throughput",
+        requestsUnit: "logged requests",
+        slaTitle: "Service SLA (30 periods)",
+        avgLatencyLabel: "Avg latency:",
+        workspacesTitle: "Workspaces",
+        activeKeysLabel: "Active API keys:",
+      },
+      charts: {
+        uptimeTitle: "Node & crypto webhook health across 30 periods",
+        uptimeSubtitle: "Availability across inference endpoints and payment webhooks over the last 14 days",
+        throughputTitle: "Daily volume over the last 14 days",
+        throughputSubtitle: "Switch between processed tokens and API requests per day",
+        metricTokens: "Tokens",
+        metricRequests: "Requests",
+        tokensSeriesName: "Tokens processed",
+        requestsSeriesName: "API requests",
+        latencyTitle: "Request latency density (40–320 ms)",
+        latencySubtitle: "Point of control and core latency distribution across logged traffic",
+        revenueCardTitle: "Crypto settlement flow",
+        revenueCardSubtitle: "Confirmed settlements vs pending network invoices",
+        quixRevenueTitle: "Crypto Settlement (12d)",
+        quixRevenueSubtitle: "Confirmed vs Pending",
+        quixRevenueTotalLabel: "Confirmed USD",
+        confirmedLabel: "Confirmed",
+        pendingLabel: "Pending",
+        assetsCardTitle: "Settlement asset share",
+        assetsCardSubtitle: "USD invoice volume by stablecoin",
+        quixAssetTitle: "Stablecoin Mix",
+        quixAssetSubtitle: "USD volume by asset",
+        quixAssetTotalLabel: "Total billed",
+        reqUnit: "req",
+        errUnit: "err",
+        statusLabels: {
+          label: "Service uptime history",
+          tableCaption: "{label} data",
+          period: "Period",
+          status: "Status",
+          details: "Details",
+          legend: "Status legend",
+          inspect: "{label}: inspect period",
+          empty: "No status data recorded",
+          operational: "Operational",
+          degraded: "Degraded",
+          outage: "Outage",
+          maintenance: "Maintenance",
+          unknown: "No data",
+        },
+        barLabels: {
+          label: "Daily volume bar chart",
+          inspect: "{label}: inspect categories",
+          noData: "No data",
+          missing: "no data",
+          dataCaption: "{label} data",
+          category: "Date",
+          total: "Total",
+          series: "Series",
+          seriesValue: "{name} {value}",
+          totalValue: "Total {value}",
+        },
+        volumeLabels: {
+          label: "Request latency profile",
+          unit: "req",
+          empty: "No latency data recorded",
+          inspect: "{label}: inspect latency bucket",
+          caption: "{label} data",
+          priceRange: "Latency range",
+          volume: "Volume ({unit})",
+          share: "Share",
+          level: "Bucket",
+          range: "{low} to {high}",
+          amount: "{volume} {unit}",
+          shareOfTotal: "{share} of total",
+          poc: "Point of control",
+          pocBadge: "POC",
+          inside: "Inside value area",
+          outside: "Outside value area",
+          totalVolume: "Total requests",
+          valueArea: "Value area · {target}% target",
+          shareOfVolume: "{share} of traffic",
+        },
+      },
+      controls: {
+        title: "Runtime System Flags",
+        subtitle: "Persisted feature controls updated immediately in SQLite",
+        offLabel: "OFF",
+        onLabel: "ON",
+        activeState: "Active",
+        pausedState: "Paused",
+        updatedPrefix: "Updated:",
+        flagUpdated: "System flag updated.",
+        flagError: "Failed to update flag. Restored previous value.",
+        flagsMeta: {
+          crypto_webhooks_enabled: {
+            title: "Crypto Webhook Settlement",
+            description: "Automatically settle USDT and USDC invoices after HMAC signature verification.",
+          },
+          edge_autoscaling: {
+            title: "Edge Node Autoscaling",
+            description: "Rebalance inference traffic across EU, US, and ME regional POPs during load spikes.",
+          },
+        },
+      },
+      invoices: {
+        title: "Recent Crypto Invoices",
+        subtitle: "Latest TRC-20 and ERC-20 billing ledger",
+        empty: "No invoices recorded yet.",
+        confirmed: "Confirmed",
+        pending: "Pending",
+        expired: "Expired",
+      },
+      usersTable: {
+        title: "Accounts & RBAC",
+        subtitle: "Update user plans or roles. Self-demotion is blocked to prevent admin lockout.",
+        caption: "Workspace accounts, plans, roles, and quota consumption",
+        scrollHint: "Swipe horizontally on narrow screens to view all columns",
+        colUser: "User",
+        colPlan: "Plan",
+        colRole: "Role",
+        colQuota: "Used / Quota",
+        colKeys: "Keys",
+        youBadge: "You",
+        selfRoleLocked: "Cannot demote the active admin account",
+        planLabelPrefix: "Plan for",
+        roleLabelPrefix: "Role for",
+        updateSuccess: "User account updated.",
+        updateError: "Failed to update user account.",
+        saving: "Saving...",
+        plans: {
+          STARTER: "Starter",
+          PRO: "Pro",
+          ENTERPRISE: "Enterprise",
+        },
+        roles: {
+          USER: "User",
+          ADMIN: "Admin",
+        },
       },
     },
   },
