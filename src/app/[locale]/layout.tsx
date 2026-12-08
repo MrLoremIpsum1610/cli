@@ -3,6 +3,7 @@ import { Inter, Vazirmatn } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Toaster } from "sonner";
 import { Navbar } from "@/components/layout/navbar";
+import { Footer } from "@/components/layout/footer";
 import {
   getDictionary,
   getDirection,
@@ -79,6 +80,7 @@ export default async function LocaleLayout({
       <body className="min-h-dvh bg-canvas font-sans text-foreground antialiased">
         <Navbar locale={locale} dict={dict} />
         {children}
+        <Footer locale={locale} dict={dict} />
         <Toaster theme="dark" dir={dir} position="bottom-center" />
       </body>
     </html>
