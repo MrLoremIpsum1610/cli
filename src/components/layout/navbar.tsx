@@ -2,15 +2,22 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut, Menu, X } from "lucide-react";
+import { toast } from "sonner";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
+export interface NavbarUser {
+  name: string;
+  role: "USER" | "ADMIN";
+}
+
 interface NavbarProps {
   locale: Locale;
   dict: Dictionary;
+  user?: NavbarUser | null;
 }
 
 function BrandMark() {
@@ -37,10 +44,12 @@ function BrandMark() {
   );
 }
 
-export function Navbar({ locale, dict }: NavbarProps) {
+export function Navbar({ locale, dict, user = null }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const mobileMenuId = useId();
   const pathname = usePathname() || `/${locale}`;
+  const router = useRouter();
 
   useEffect(() => {
     setMobileOpen(false);
@@ -56,6 +65,38 @@ export function Navbar({ locale, dict }: NavbarProps) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        toast.error(dict.nav.logoutError);
+        return;
+      }
+
+      setMobileOpen(false);
+      const isProtectedRoute =
+        pathname === `/${locale}/dashboard` ||
+        pathname.startsWith(`/${locale}/dashboard/`) ||
+        pathname === `/${locale}/admin` ||
+        pathname.startsWith(`/${locale}/admin/`);
+
+      if (isProtectedRoute) {
+        router.push(`/${locale}/login`);
+      }
+      router.refresh();
+    } catch {
+      toast.error(dict.nav.logoutError);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   const navLinks = [
     { href: `/${locale}#features`, label: dict.nav.features, isAnchor: true },
@@ -107,18 +148,53 @@ export function Navbar({ locale, dict }: NavbarProps) {
             ariaLabel={dict.switcher.label}
             labels={{ fa: dict.switcher.fa, en: dict.switcher.en }}
           />
-          <Link
-            href={`/${locale}/login`}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg ps-3.5 pe-3.5 py-2 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white"
-          >
-            {dict.nav.login}
-          </Link>
-          <Link
-            href={`/${locale}/register`}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg bg-zinc-100 ps-4 pe-4 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
-          >
-            {dict.nav.getStarted}
-          </Link>
+          {user ? (
+            <>
+              <span className="hidden max-w-[9rem] truncate ps-1 pe-1 text-xs font-medium text-zinc-400 xl:inline">
+                {user.name}
+              </span>
+              {user.role === "ADMIN" ? (
+                <Link
+                  href={`/${locale}/admin`}
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border border-white/10 bg-[#121215] ps-3.5 pe-3.5 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white"
+                >
+                  {dict.nav.admin}
+                </Link>
+              ) : null}
+              <Link
+                href={`/${locale}/dashboard`}
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg bg-zinc-100 ps-4 pe-4 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
+              >
+                {dict.nav.dashboard}
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/10 ps-3.5 pe-3.5 py-2 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <LogOut className="size-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {isLoggingOut ? dict.nav.loggingOut : dict.nav.logout}
+                </span>
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href={`/${locale}/login`}
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg ps-3.5 pe-3.5 py-2 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white"
+              >
+                {dict.nav.login}
+              </Link>
+              <Link
+                href={`/${locale}/register`}
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg bg-zinc-100 ps-4 pe-4 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
+              >
+                {dict.nav.getStarted}
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -177,23 +253,67 @@ export function Navbar({ locale, dict }: NavbarProps) {
                 ariaLabel={dict.switcher.label}
                 labels={{ fa: dict.switcher.fa, en: dict.switcher.en }}
               />
+              {user ? (
+                <span className="max-w-[11rem] truncate text-xs font-medium text-zinc-300">
+                  {user.name}
+                </span>
+              ) : null}
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Link
-                href={`/${locale}/login`}
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-[#121215] ps-3 pe-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white"
-              >
-                {dict.nav.login}
-              </Link>
-              <Link
-                href={`/${locale}/register`}
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-zinc-100 ps-3 pe-3 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
-              >
-                {dict.nav.getStarted}
-              </Link>
-            </div>
+            {user ? (
+              <div className="flex flex-col gap-2">
+                <div
+                  className={cn(
+                    "grid gap-2.5",
+                    user.role === "ADMIN" ? "grid-cols-2" : "grid-cols-1"
+                  )}
+                >
+                  <Link
+                    href={`/${locale}/dashboard`}
+                    onClick={() => setMobileOpen(false)}
+                    className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-zinc-100 ps-3 pe-3 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
+                  >
+                    {dict.nav.dashboard}
+                  </Link>
+                  {user.role === "ADMIN" ? (
+                    <Link
+                      href={`/${locale}/admin`}
+                      onClick={() => setMobileOpen(false)}
+                      className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-[#121215] ps-3 pe-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white"
+                    >
+                      {dict.nav.admin}
+                    </Link>
+                  ) : null}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#121215] ps-3 pe-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <LogOut className="size-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    {isLoggingOut ? dict.nav.loggingOut : dict.nav.logout}
+                  </span>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link
+                  href={`/${locale}/login`}
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-[#121215] ps-3 pe-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white"
+                >
+                  {dict.nav.login}
+                </Link>
+                <Link
+                  href={`/${locale}/register`}
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-zinc-100 ps-3 pe-3 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
+                >
+                  {dict.nav.getStarted}
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       ) : null}

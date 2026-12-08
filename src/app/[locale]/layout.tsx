@@ -2,8 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Vazirmatn } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Toaster } from "sonner";
-import { Navbar } from "@/components/layout/navbar";
+import { Navbar, type NavbarUser } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { getCurrentUser } from "@/lib/auth";
 import {
   getDictionary,
   getDirection,
@@ -71,6 +72,19 @@ export default async function LocaleLayout({
   const dir = getDirection(locale);
   const dict = getDictionary(locale);
 
+  let navUser: NavbarUser | null = null;
+  try {
+    const currentUser = await getCurrentUser();
+    if (currentUser) {
+      navUser = {
+        name: currentUser.name,
+        role: currentUser.role === "ADMIN" ? "ADMIN" : "USER",
+      };
+    }
+  } catch {
+    navUser = null;
+  }
+
   return (
     <html
       lang={locale}
@@ -78,7 +92,7 @@ export default async function LocaleLayout({
       className={cn(vazirmatn.variable, inter.variable, "dark")}
     >
       <body className="min-h-dvh bg-canvas font-sans text-foreground antialiased">
-        <Navbar locale={locale} dict={dict} />
+        <Navbar locale={locale} dict={dict} user={navUser} />
         {children}
         <Footer locale={locale} dict={dict} />
         <Toaster theme="dark" dir={dir} position="bottom-center" />

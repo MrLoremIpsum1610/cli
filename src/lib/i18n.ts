@@ -24,8 +24,12 @@ export interface Dictionary {
     pricing: string;
     blog: string;
     dashboard: string;
+    admin: string;
     login: string;
     getStarted: string;
+    logout: string;
+    loggingOut: string;
+    logoutError: string;
   };
   hero: {
     badge: string;
@@ -131,6 +135,56 @@ export interface Dictionary {
     copyright: string;
     settlementNote: string;
   };
+  auth: {
+    brandTagline: string;
+    login: {
+      pageTitle: string;
+      heading: string;
+      subtitle: string;
+      submit: string;
+      submitting: string;
+      successToast: string;
+      switchPrompt: string;
+      switchCta: string;
+    };
+    register: {
+      pageTitle: string;
+      heading: string;
+      subtitle: string;
+      submit: string;
+      submitting: string;
+      successToast: string;
+      switchPrompt: string;
+      switchCta: string;
+    };
+    fields: {
+      nameLabel: string;
+      namePlaceholder: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      passwordLabel: string;
+      passwordLoginPlaceholder: string;
+      passwordRegisterPlaceholder: string;
+      passwordHint: string;
+      showPassword: string;
+      hidePassword: string;
+    };
+    errors: {
+      nameRequired: string;
+      nameTooShort: string;
+      nameTooLong: string;
+      emailInvalid: string;
+      emailTooLong: string;
+      passwordRequired: string;
+      passwordTooShort: string;
+      passwordTooLong: string;
+      invalidCredentials: string;
+      emailExists: string;
+      validationFailed: string;
+      networkError: string;
+      genericError: string;
+    };
+  };
 }
 
 const dictionaries: Record<Locale, Dictionary> = {
@@ -152,8 +206,12 @@ const dictionaries: Record<Locale, Dictionary> = {
       pricing: "تعرفه",
       blog: "بلاگ",
       dashboard: "داشبورد",
+      admin: "مدیریت",
       login: "ورود",
       getStarted: "ایجاد حساب",
+      logout: "خروج",
+      loggingOut: "در حال خروج...",
+      logoutError: "خروج از حساب انجام نشد. دوباره تلاش کنید.",
     },
     hero: {
       badge: "پلتفرم دوزبانه API و تسویه رمزارز",
@@ -322,6 +380,56 @@ const dictionaries: Record<Locale, Dictionary> = {
       copyright: "© ۲۰۲۶ نکسوس ای‌آی. تمامی حقوق محفوظ است.",
       settlementNote: "پشتیبانی از کارت بانکی، USDT و USDC",
     },
+    auth: {
+      brandTagline: "پنل API و تسویه رمزارز",
+      login: {
+        pageTitle: "ورود به حساب | نکسوس ای‌آی",
+        heading: "ورود به حساب کاربری",
+        subtitle: "برای مدیریت کلیدهای API و بررسی مصرف توکن وارد شوید.",
+        submit: "ورود به پنل",
+        submitting: "در حال بررسی...",
+        successToast: "ورود با موفقیت انجام شد.",
+        switchPrompt: "هنوز حساب کاربری ندارید؟",
+        switchCta: "ساخت حساب جدید",
+      },
+      register: {
+        pageTitle: "ساخت حساب | نکسوس ای‌آی",
+        heading: "ایجاد حساب کاربری",
+        subtitle: "حساب خود را بسازید تا دسترسی API و صورتحساب رمزارزی فعال شود.",
+        submit: "ساخت حساب",
+        submitting: "در حال ثبت اطلاعات...",
+        successToast: "حساب شما ساخته شد و وارد پنل شدید.",
+        switchPrompt: "پیش‌تر ثبت‌نام کرده‌اید؟",
+        switchCta: "ورود به حساب",
+      },
+      fields: {
+        nameLabel: "نام و نام خانوادگی",
+        namePlaceholder: "نام کامل شما",
+        emailLabel: "ایمیل",
+        emailPlaceholder: "name@company.com",
+        passwordLabel: "رمز عبور",
+        passwordLoginPlaceholder: "رمز عبور خود را وارد کنید",
+        passwordRegisterPlaceholder: "حداقل ۸ کاراکتر",
+        passwordHint: "حداقل ۸ کاراکتر وارد کنید.",
+        showPassword: "نمایش رمز عبور",
+        hidePassword: "پنهان کردن رمز عبور",
+      },
+      errors: {
+        nameRequired: "وارد کردن نام الزامی است.",
+        nameTooShort: "نام باید دست‌کم ۲ کاراکتر باشد.",
+        nameTooLong: "نام نباید بیشتر از ۸۰ کاراکتر باشد.",
+        emailInvalid: "لطفاً یک نشانی ایمیل معتبر وارد کنید.",
+        emailTooLong: "نشانی ایمیل بیش از حد طولانی است.",
+        passwordRequired: "رمز عبور را وارد کنید.",
+        passwordTooShort: "رمز عبور باید حداقل ۸ کاراکتر باشد.",
+        passwordTooLong: "رمز عبور نباید بیشتر از ۱۲۸ کاراکتر باشد.",
+        invalidCredentials: "ایمیل یا رمز عبور نادرست است.",
+        emailExists: "حسابی با این ایمیل از قبل ثبت شده است.",
+        validationFailed: "لطفاً خطاهای مشخص‌شده را اصلاح کنید.",
+        networkError: "ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.",
+        genericError: "خطایی هنگام پردازش درخواست رخ داد.",
+      },
+    },
   },
   en: {
     appName: "NexusAI",
@@ -341,8 +449,12 @@ const dictionaries: Record<Locale, Dictionary> = {
       pricing: "Pricing",
       blog: "Blog",
       dashboard: "Dashboard",
+      admin: "Admin",
       login: "Login",
       getStarted: "Create Account",
+      logout: "Log out",
+      loggingOut: "Signing out...",
+      logoutError: "Unable to sign out. Please try again.",
     },
     hero: {
       badge: "Bilingual AI API & Stablecoin Billing",
@@ -511,6 +623,56 @@ const dictionaries: Record<Locale, Dictionary> = {
       resourcesTitle: "Resources",
       copyright: "© 2026 NexusAI. All rights reserved.",
       settlementNote: "Card, USDT & USDC supported",
+    },
+    auth: {
+      brandTagline: "AI API & Crypto Billing",
+      login: {
+        pageTitle: "Sign in | NexusAI",
+        heading: "Sign in to your account",
+        subtitle: "Access your API keys, token usage, and billing ledger.",
+        submit: "Sign in",
+        submitting: "Signing in...",
+        successToast: "Signed in successfully.",
+        switchPrompt: "New to NexusAI?",
+        switchCta: "Create an account",
+      },
+      register: {
+        pageTitle: "Create account | NexusAI",
+        heading: "Create your account",
+        subtitle: "Set up your workspace to manage API routes and stablecoin billing.",
+        submit: "Create account",
+        submitting: "Creating account...",
+        successToast: "Account created. Redirecting to your workspace.",
+        switchPrompt: "Already have an account?",
+        switchCta: "Sign in",
+      },
+      fields: {
+        nameLabel: "Full name",
+        namePlaceholder: "Your full name",
+        emailLabel: "Email",
+        emailPlaceholder: "you@company.com",
+        passwordLabel: "Password",
+        passwordLoginPlaceholder: "Enter your password",
+        passwordRegisterPlaceholder: "At least 8 characters",
+        passwordHint: "Use at least 8 characters.",
+        showPassword: "Show password",
+        hidePassword: "Hide password",
+      },
+      errors: {
+        nameRequired: "Full name is required.",
+        nameTooShort: "Name must be at least 2 characters.",
+        nameTooLong: "Name must be at most 80 characters.",
+        emailInvalid: "Enter a valid email address.",
+        emailTooLong: "Email address is too long.",
+        passwordRequired: "Password is required.",
+        passwordTooShort: "Password must be at least 8 characters.",
+        passwordTooLong: "Password must be at most 128 characters.",
+        invalidCredentials: "Invalid email or password.",
+        emailExists: "An account with this email already exists.",
+        validationFailed: "Please review the highlighted fields.",
+        networkError: "Unable to reach the server. Please try again.",
+        genericError: "Something went wrong. Please try again.",
+      },
     },
   },
 };
