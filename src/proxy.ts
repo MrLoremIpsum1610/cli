@@ -1,7 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { defaultLocale, locales } from "@/lib/i18n";
+import { defaultLocale, isValidLocale, type Locale } from "@/lib/i18n";
+import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/session";
 
-export function proxy(request: NextRequest) {
+function matchesRoutePrefix(subPath: string, prefix: string): boolean {
+  return subPath === prefix || subPath.startsWith(`${prefix}/`);
+}
+
+function redirectToLocalePath(request: NextRequest, pathname: string) {
+  const redirectUrl = request.nextUrl.clone();
+  redirectUrl.pathname = pathname;
+  redirectUrl.search = "";
+  return NextResponse.redirect(redirectUrl);
+}
+
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (
@@ -13,19 +25,46 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const pathnameHasLocale = locales.some(
-    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)
-  );
+  const firstSegment = pathname.split("/").filter(Boolean)[0] ?? "";
 
-  if (pathnameHasLocale) {
+  if (!isValidLocale(firstSegment)) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname =
+      pathname === "/" ? `/${defaultLocale}` : `/${defaultLocale}${pathname}`;
+    return NextResponse.redirect(redirectUrl);
+  }
+
+  const locale: Locale = firstSegment;
+  const subPath = pathname.slice(`/${locale}`.length) || "/";
+
+  const isDashboardRoute = matchesRoutePrefix(subPath, "/dashboard");
+  const isAdminRoute = matchesRoutePrefix(subPath, "/admin");
+  const isAuthRoute =
+    matchesRoutePrefix(subPath, "/login") ||
+    matchesRoutePrefix(subPath, "/register");
+
+  if (!isDashboardRoute && !isAdminRoute && !isAuthRoute) {
     return NextResponse.next();
   }
 
-  const redirectUrl = request.nextUrl.clone();
-  redirectUrl.pathname =
-    pathname === "/" ? `/${defaultLocale}` : `/${defaultLocale}${pathname}`;
+  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const session = token ? await verifySessionToken(token) : null;
 
-  return NextResponse.redirect(redirectUrl);
+  if ((isDashboardRoute || isAdminRoute) && !session) {
+    return redirectToLocalePath(request, `/${locale}/login`);
+  }
+
+  if (isAdminRoute && session && session.role !== "ADMIN") {
+    return redirectToLocalePath(request, `/${locale}/dashboard`);
+  }
+
+  if (isAuthRoute && session) {
+    const destination =
+      session.role === "ADMIN" ? `/${locale}/admin` : `/${locale}/dashboard`;
+    return redirectToLocalePath(request, destination);
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {
