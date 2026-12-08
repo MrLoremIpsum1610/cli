@@ -8,14 +8,72 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String
-  passwordHash String
-  role         String   @default("USER")
-  plan         String   @default("STARTER")
-  tokenQuota   Int      @default(100000)
-  tokensUsed   Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String          @id @default(cuid())
+  email          String          @unique
+  name           String
+  passwordHash   String
+  role           String          @default("USER")
+  plan           String          @default("STARTER")
+  tokenQuota     Int             @default(100000)
+  tokensUsed     Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  apiKeys        ApiKey[]
+  usageLogs      UsageLog[]
+  cryptoInvoices CryptoInvoice[]
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  keyPrefix  String
+  keyHash    String    @unique
+  scope      String    @default("INFERENCE")
+  isActive   Boolean   @default(true)
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model UsageLog {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint   String
+  region     String
+  tokens     Int
+  latencyMs  Int
+  statusCode Int
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+model CryptoInvoice {
+  id             String    @id @default(cuid())
+  invoiceCode    String    @unique
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan           String
+  amountUsd      Int
+  asset          String
+  network        String
+  depositAddress String
+  status         String    @default("PENDING")
+  txHash         String?
+  confirmedAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model SystemFlag {
+  key       String   @id
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt
 }

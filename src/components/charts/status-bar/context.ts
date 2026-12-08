@@ -3,7 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { type ComponentProps, createContext, useContext, useMemo } from "react";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
-import { useMessages } from "@/lib/i18n";
+import { useMessages } from "@/lib/beui-i18n";
 import { useInspection } from "../xy/use-inspection";
 import { type StatusBarMessages, statusBarMessages } from "./messages";
 

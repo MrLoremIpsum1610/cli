@@ -3,7 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { type ComponentProps, createContext, type ReactNode, useContext, useMemo, useState } from "react";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
-import { useMessages } from "@/lib/i18n";
+import { useMessages } from "@/lib/beui-i18n";
 import { type XYChartMessages, xyChartMessages } from "../xy/messages";
 import { normalizeXY, type XYSeries } from "../xy/model";
 import type { XYCurve } from "../xy/path";

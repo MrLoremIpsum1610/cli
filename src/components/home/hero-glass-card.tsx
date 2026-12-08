@@ -1,13 +1,37 @@
 "use client";
 
 import { Component, type ReactNode, useEffect, useState } from "react";
-import { GlassCard, LiquidGlassContainer } from "react-webgl-liquid-glass";
+import {
+  type CaptureFunction,
+  GlassCard,
+  LiquidGlassContainer,
+} from "react-webgl-liquid-glass";
 import { QuixLoader } from "@/components/vendor/quix";
 import type { Dictionary, Direction } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type HeroGlassCopy = Dictionary["hero"]["glass"];
 type TabKey = "audit" | "pipeline";
+
+const captureWithHtml2CanvasPro: CaptureFunction = async (
+  element,
+  { scale, onclone, ignoreElements },
+) => {
+  const { default: html2canvas } = await import("html2canvas-pro");
+  return html2canvas(element, {
+    backgroundColor: null,
+    scale,
+    useCORS: true,
+    allowTaint: false,
+    logging: false,
+    onclone,
+    ignoreElements,
+  });
+};
+
+const GLASS_CONTAINER_DEFAULTS = {
+  capture: captureWithHtml2CanvasPro,
+};
 
 interface HeroGlassCardProps {
   dir: Direction;
@@ -356,6 +380,7 @@ export function HeroGlassCard({ dir, copy }: HeroGlassCardProps) {
   return (
     <div className="relative min-w-0 w-full">
       <LiquidGlassContainer
+        defaults={GLASS_CONTAINER_DEFAULTS}
         className="relative overflow-hidden p-3 sm:p-5"
         style={{
           borderRadius: "24px",
@@ -366,6 +391,7 @@ export function HeroGlassCard({ dir, copy }: HeroGlassCardProps) {
         <ArchitecturalBackdrop />
         <GlassErrorBoundary fallback={fallbackPanel}>
           <GlassCard
+            capture={captureWithHtml2CanvasPro}
             radius={28}
             blur={38}
             distortion={28}

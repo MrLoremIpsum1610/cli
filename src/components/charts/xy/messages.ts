@@ -1,4 +1,4 @@
-import type { useMessages } from "@/lib/i18n";
+import type { useMessages } from "@/lib/beui-i18n";
 
 /**
  * Strings shared by LineChart, BarChart and Sparkline. English defaults;

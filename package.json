@@ -4,10 +4,13 @@
     "@floating-ui/dom": "^1.8.0",
     "@hookform/resolvers": "^7.0.12",
     "@prisma/client": "^6.19.3",
+    "approve": "^0.0.12",
+    "approved": "^2.1.2",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
+    "html2canvas-pro": "^2.6.6",
     "jose": "^6.3.0",
     "lucide-react": "^1.88.0",
     "motion": "^15.0.2",
@@ -38,7 +41,7 @@
     "typescript": "^7.0.2"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit"
@@ -48,6 +51,7 @@
     "@prisma/engines@6.19.3": true,
     "prisma@6.19.3": true,
     "motion@15.0.2": true,
-    "@floating-ui/dom@1.8.0": true
+    "@floating-ui/dom@1.8.0": true,
+    "html2canvas-pro@2.6.6": true
   }
 }

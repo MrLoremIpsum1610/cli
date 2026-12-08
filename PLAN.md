@@ -18,285 +18,259 @@ Do NOT install all packages upfront. Install ONLY the packages explicitly listed
 - **Quix Vendor Vault:** Check `VENDOR_INDEX.md` before building any loader, toggle, or progress bar; import directly from `@/components/vendor/quix` (read-only).
 ---
 
-## TASK 0.1: Senior Full-Stack Backbone, Hygiene & Bilingual Core
-
-> 🚦 **MANAGED CUSTOM SKILL GATE:**
-> - **ACTIVE SKILL:** `~/.agents/skills/modern-web-guidance`
-> - **DISABLED SKILLS:** ALL `antislop*` skills, `stageshow`
-> - **SKILL TRANSITION:** Initial task. Load ONLY `modern-web-guidance` for modern CSS/HTML/Next.js standards.
-
-### Allowed Scope
-- Root config files (`.gitignore`, `.env.example`, `package.json`, `next.config.*`, `tsconfig.json`)
-- `src/app/layout.tsx`, `src/app/globals.css`, `src/app/page.tsx`
-- `src/lib/cn.ts`, `src/lib/env.ts`, `src/lib/i18n.ts`
-- `src/context/LanguageContext.tsx`
-
-### Exact Instructions
-1. **Scaffold Safely:** Initialize Next.js (App Router, TypeScript, Tailwind CSS, `src/` directory) inside the workspace WITHOUT deleting or overwriting `AGENTS.md`, `PLAN.md`, `.agents/`, or `react-webgl-liquid-glass`.
-2. **Install Phase 0 Dependencies ONLY:**
-   `npm install lucide-react clsx tailwind-merge zod sonner`
-3. **Repo & Secret Hygiene:**
-   - Update `.gitignore` to ignore `.env`, `.env.local`, `*.db`, `*.db-journal`, `DEBUG.md`, and unused duplicate agent folders (`.adal/`, `.aider-desk/`, `.augment/`, `.roo/`, `.trae/`, `.windsurf/`, `.claude/`).
-   - Create `.env.example` with placeholders: `DATABASE_URL="file:./dev.db"`, `JWT_SECRET="replace-with-32-char-secret"`, `NEXT_PUBLIC_APP_URL="http://localhost:3000"`.
-   - Create `src/lib/env.ts` using `zod` to safely validate server/public environment variables with clear fallback defaults for local dev.
-4. **Core Utilities:**
-   - Create `src/lib/cn.ts` combining `clsx` and `tailwind-merge`.
-5. **Bilingual Engine (FA RTL / EN LTR):**
-   - In `src/app/layout.tsx`, load `Vazirmatn` (Persian) and `Inter` (English) via `next/font/google`, and mount `<Toaster />` from `sonner` with dynamic RTL/LTR direction.
-   - Build strictly typed `src/lib/i18n.ts` (Nav + Hero placeholder keys for `fa` and `en`).
-   - Build `src/context/LanguageContext.tsx` (`'use client'`) syncing `<html dir="rtl|ltr" lang="fa|en">` and active font variable, persisted in `localStorage`.
-6. **Modern CSS Tokens (`src/app/globals.css`):**
-   - Define dark-mode-first CSS variables (`--bg-canvas: #09090b`, `--bg-surface: #121215`, `--border-subtle`, `--accent-primary`) and enforce CSS logical properties (`margin-inline`, `padding-inline`, `ms-`, `me-`, `ps-`, `pe-`).
-7. **Minimal Smoke Page (`src/app/page.tsx`):**
-   - Render ONLY a clean test card with the FA/EN switch button and a test Toast button to prove fonts, RTL/LTR flipping, and `sonner` work cleanly.
-
-### Hard Rules
-- Do NOT install Prisma, Auth, or Markdown packages yet (those belong to Phases 2 & 5).
-- Do NOT read any file inside `.agents/skills/antislop*` or `.agents/skills/stageshow/`.
-
-### Verification
-- Run `npm run typecheck` (add `"typecheck": "tsc --noEmit"` to `package.json` scripts if missing) AND `npm run build`. Both must pass with zero errors.
-
 ---
 
----
-
-## TASK 1.1: Atomic Component — Product-Grade Bilingual Navbar
+## TASK 3.0b: Vendor Charts Integration — Quix Canvas Charts + BeUI Charts Index
 
 > 🚦 **MANAGED CUSTOM SKILL GATE:**
-> - **ACTIVE SKILL:** `.agents/skills/stageshow/SKILL.md` + `.agents/skills/stageshow/references/craft.md` ONLY (do NOT scan all `examples/` folders)
-> - **DISABLED SKILLS:** ALL `antislop*` skills, `modern-web-guidance`, global `stageshow`
-> - **SKILL TRANSITION:** Switch from `modern-web-guidance` to `.agents/skills/stageshow` for product-grade UI hierarchy and chrome polish.
-
-### Allowed Scope
-- CREATE: `src/components/layout/navbar.tsx`
-- EDIT: `src/app/[locale]/layout.tsx` (mount Navbar above `{children}`), `src/lib/i18n.ts` (add nav & CTA keys for `fa` and `en`)
-
-### Exact Instructions
-1. Reuse the existing `src/components/locale-switcher.tsx` inside the Navbar (do NOT recreate locale switching logic).
-2. Build `src/components/layout/navbar.tsx` (Client Component only for mobile drawer toggle; keep layout clean and lightweight):
-   - Sticky top bar (`h-16`), `backdrop-blur-md`, translucent `#09090b/80` background, subtle hairline bottom border (`border-b border-white/10`).
-   - Use logical CSS classes (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`) so RTL (`/fa`) and LTR (`/en`) mirror automatically.
-   - **Start:** Crisp geometric SVG brand logo + `NexusAI` / `نکسوس ای‌آی` linking to `/${locale}`.
-   - **Center (desktop):** 4 clean links (`Features` / `امکانات`, `Pricing` / `تعرفه`, `Blog` / `بلاگ`, `Dashboard` / `داشبورد`) pointing to `/${locale}#features`, `/${locale}#pricing`, `/${locale}/blog`, `/${locale}/dashboard`.
-   - **End:** Existing `<LocaleSwitcher />` + ghost `Login` / `ورود` link (`/${locale}/login`) + high-contrast primary `Get Started` / `شروع رایگان` button (`/${locale}/register`).
-   - **Mobile (< md):** Clean hamburger toggle button that opens a minimal full-width dropdown panel containing the links, locale switcher, and auth buttons.
-3. Mount `<Navbar locale={locale} dict={dict} />` inside `src/app/[locale]/layout.tsx` cleanly.
-
-### Hard Rules
-- NEVER run `npm install`.
-- Do NOT touch `src/app/[locale]/page.tsx` yet (Hero is TASK 1.2).
-- No bloated mega-menus, no fake notification bells, no rainbow gradients.
-
-### Verification
-- Run `npm run typecheck` AND `npm run build` (`next build --webpack`). Both must PASS.
-
----
-
-## TASK 1.2: Atomic Component — Dark SaaS Hero with Liquid Glass Interactive Card
-
-> 🚦 **MANAGED CUSTOM SKILL GATE:**
-> - **ACTIVE SKILL:** `.agents/skills/stageshow/references/craft.md` + `.agents/skills/stageshow/examples/dark-hero/hero.css` (reference for spacing/contrast/visual weight ONLY; write Tailwind CSS)
-> - **DISABLED SKILLS:** ALL `antislop*` skills, `modern-web-guidance`, global `stageshow`
-> - **SKILL TRANSITION:** Keep `.agents/skills/stageshow` active.
-
-### Allowed Scope
-- CREATE: `src/components/home/hero-section.tsx`, `src/components/home/hero-glass-card.tsx`
-- EDIT: `src/app/[locale]/page.tsx` (replace smoke test card with `HeroSection`), `src/lib/i18n.ts` (add sharp, non-cliché Persian & English Hero copy)
-
-### Exact Instructions
-1. Create `src/components/home/hero-glass-card.tsx` (`'use client'`):
-   - Dynamically load or safely mount `react-webgl-liquid-glass` on the client (avoid SSR `window`/`WebGL` crashes) with an ErrorBoundary or CSS `backdrop-blur` glass fallback if WebGL is unavailable.
-   - Use ONLY ONE WebGL liquid-glass surface to protect mobile GPU performance.
-   - Inside the showcase card, render a realistic AI Workspace preview artifact (not fake lorem ipsum): a live prompt/response status bar, model latency badge (`42ms`), token throughput meter, and a clean interactive toggle between 2 real use-case tabs (e.g., "Code Audit" / "تحلیل کد" and "API Pipeline" / "پایپ‌لاین API").
-2. Create `src/components/home/hero-section.tsx`:
-   - Asymmetric 2-column layout on desktop (`lg:grid-cols-12`, 7 cols copy + 5 cols `HeroGlassCard`), clean vertical stack on mobile, generous vertical breathing room.
-   - Subtle architectural radial background glow (refined zinc/emerald or crisp neutral studio lighting — NO generic purple-pink AI slop gradients).
-   - Hierarchy: 1 compact pill badge (e.g., `v2.4 Engine · Crypto & Global Billing`), bold high-contrast H1 (max 2 lines, tight tracking for EN, comfortable line-height for FA), crisp 1–2 sentence value proposition, 2 CTAs (Primary + Secondary), and a subtle trust strip showing supported settlement/ecosystem marks (reference `.agents/skills/stageshow/kit/brands/` SVGs such as Tether/USDC/GitHub).
-3. Replace the temporary smoke test in `src/app/[locale]/page.tsx` with `<HeroSection locale={locale} dict={dict} />`.
-4. Inspect `node_modules/react-webgl-liquid-glass` (`.d.ts` / `README.md`) first for exact props, and place a high-contrast architectural background layer behind the glass card so real WebGL optical refraction is visibly showcased.
-5. Inside the Hero AI preview card, import `QuixLoader` (`type="dot-sparkle"`, compact size) from `@/components/vendor/quix` as the live engine indicator — do NOT code a custom spinner.
-
-### Hard Rules
-- NEVER run `npm install`.
-- Do NOT write custom WebGL shaders from scratch; use the installed `react-webgl-liquid-glass` package.
-- Do NOT build Features Bento, Pricing, or Footer in this task.
-
-### Verification
-- Run `npm run typecheck` AND `npm run build`. Both must PASS with zero SSR/WebGL errors.
-
----
-
-## TASK 1.3: Home Page — Dark Bento Features Grid, Pricing Teaser & Footer
-
-> 🚦 **MANAGED CUSTOM SKILL GATE:**
-> - **ACTIVE SKILL:** `.agents/skills/stageshow/references/bento.md` + `.agents/skills/stageshow/examples/dark-bento/bento.css` + `~/.agents/skills/modern-web-guidance` (CSS Grid / Container Queries only)
-> - **DISABLED SKILLS:** ALL `antislop*` skills, global `stageshow`
-> - **SKILL TRANSITION:** Re-enable `modern-web-guidance` strictly alongside `stageshow/bento.md` for modern responsive grids.
-
-### Allowed Scope
-- CREATE: `src/components/home/features-bento.tsx`, `src/components/home/pricing-section.tsx`, `src/components/layout/footer.tsx`
-- EDIT: `src/app/[locale]/page.tsx`, `src/app/[locale]/layout.tsx` (mount Footer), `src/lib/i18n.ts`
-
-### Exact Instructions
-1. Build `src/components/home/features-bento.tsx` (`id="features"`):
-   - Asymmetric 4-card dark Bento Grid (12-column desktop: row 1 = `7 + 5`, row 2 = `5 + 7`; 1-column mobile) with crisp `1px` borders (`border-white/10`) and `#121215` elevated surfaces.
-   - Every card must display a concrete mini UI artifact (e.g., bilingual RTL/LTR live diff preview, real-time API latency sparkline/bars, role-based access badges, instant USDT/USDC crypto checkout preview) — NO generic empty icon+paragraph boxes.
-2. Build `src/components/home/pricing-section.tsx` (`id="pricing"`):
-   - 3 clean tiers (Starter / Pro / Enterprise) with a monthly/annual toggle and clear badge indicating support for both Card & Crypto (`USDT` / `USDC`) billing.
-3. Build `src/components/layout/footer.tsx`:
-   - Minimal 3-column architectural footer with links, locale sync, and bilingual copyright.
-4. Mount `FeaturesBento` and `PricingSection` below `HeroSection` in `src/app/[locale]/page.tsx`, and mount `Footer` in `src/app/[locale]/layout.tsx`.
-5. In `FeaturesBento`, use `QuixProgress` (`type="step-segments"` or `type="timeline"`, passing `dir={dir}` and localized `steps`) from `@/components/vendor/quix` inside one Bento card to visualize the live AI/crypto workflow.
-6. In `PricingSection`, use `QuixToggle` (`type="gradient-dot"`, controlled via `checked` + `onChange`) from `@/components/vendor/quix` for the Monthly/Annual billing switch instead of building a custom toggle.
-
-### Hard Rules
-- NEVER run `npm install`.
-- Do NOT modify `Navbar` or `HeroSection`.
-
-### Verification
-- Run `npm run typecheck` AND `npm run build`. Both must PASS.
-
----
-
-## TASK 1.4: Home Page Anti-Slop, Persian Copy & RTL/Bidi Audit
-
-> 🚦 **MANAGED CUSTOM SKILL GATE:**
-> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md`, `.agents/skills/antislop-copywriting/SKILL.md`, `.agents/skills/antislop-layoutmobile/SKILL.md`, `.agents/skills/antislop-code/SKILL.md`
-> - **DISABLED SKILLS:** `stageshow`, `antislop-pixel`
-> - **SKILL TRANSITION:** Start a FRESH Antigravity chat for this audit. Audit ONLY Home Page files; do NOT touch `src/components/vendor/**`.
-
-### Allowed Scope
-- EDIT ONLY: `src/components/layout/navbar.tsx`, `src/components/layout/footer.tsx`, `src/components/home/hero-section.tsx`, `src/components/home/hero-glass-card.tsx`, `src/components/home/features-bento.tsx`, `src/components/home/pricing-section.tsx`, `src/lib/i18n.ts`
-
-### Exact Audit Checklist
-1. **Eliminate AI-Slop Visual Clichés (`antislop-ui`):**
-   - Remove redundant pulsing/static green status dots repeated across badges and rows (keep at most 1 meaningful live indicator where truly relevant).
-   - Ensure Hero H1 stays crisp at max 2 lines on desktop with disciplined typographic weight and spacing.
-2. **Fix Natural Persian & English Copy (`antislop-copywriting`):**
-   - Replace literal robotic Persian translations in `src/lib/i18n.ts` (e.g., rewrite «استقرار لبه», «زیرساخت استنتاج هوشمند», «تطبیق امن تایید شد» into natural, sharp Persian SaaS product language).
-3. **Fix RTL/Bidi Text Corruption:**
-   - Wrap mixed LTR technical tokens (`42ms`, `P95`, `POST /api/webhooks/crypto`, `HMAC-SHA256`, `1,420 tok/s`, `12.4 ms`) inside `<span dir="ltr" className="inline-block tabular-nums">` or `<bdi>` so numbers/units never scramble next to Persian text.
-   - Do NOT render Persian sentences in monospace code font; apply `font-mono` strictly to the English HTTP/endpoint tokens.
-4. **Mobile & Code Hygiene (`antislop-layoutmobile` & `antislop-code`):**
-   - Verify zero horizontal overflow at `375px` width in both `/fa` (RTL) and `/en` (LTR), and remove any dead CSS/unused props.
-
-### Verification
-- Run `npm run typecheck` AND `npm run build`. Both must PASS.
-
-
----
-
-## TASK 2.1: Database Layer — Prisma SQLite Schema, Client Singleton & Seed
-
-> 🚦 **MANAGED CUSTOM SKILL GATE:**
-> - **ACTIVE SKILLS:** NONE (pure backend/database task)
+> - **ACTIVE SKILLS:** NONE (pure TypeScript/component migration & indexing)
 > - **DISABLED SKILLS:** ALL custom skills (`stageshow`, `modern-web-guidance`, `antislop*`)
-> - **SKILL TRANSITION:** Entering Phase 2 (Backend & Auth). Do NOT load UI or copywriting skills.
+> - **SKILL TRANSITION:** One-time vendor migration task authorized under `AGENTS.md` §3.
 
 ### Allowed Scope
-- CREATE: `prisma/schema.prisma`, `prisma.config.ts` (ONLY if installed Prisma version requires it), `prisma/seed.mjs`, `src/lib/db.ts`
-- EDIT: `.env` (ensure `DATABASE_URL="file:./dev.db"` and `JWT_SECRET` exist locally; NEVER commit `.env`), `.env.example` (if missing keys)
+- CREATE: `src/components/vendor/quix-charts-register.ts`, `src/components/vendor/quix-charts.tsx`
+- REMOVE: `src/components/vendor/charts.tsx` (after migration)
+- EDIT: `VENDOR_INDEX.md`, `src/app/globals.css` (ONLY if `beui` `theme.json` tokens conflict with dark `#09090b` canvas), and minimal import/directive fixes on installed `beui.dev` files ONLY if `tsc --noEmit` flags an error
 
 ### Exact Instructions
-1. **Inspect Installed Prisma Version FIRST:** Read `node_modules/prisma/package.json` and `node_modules/@prisma/client/package.json` before writing config so `prisma/schema.prisma` matches the exact installed major version (no legacy syntax or unrequested packages).
-2. **Define Minimal Phase 2 Schema (`prisma/schema.prisma`):**
-   - SQLite datasource (`url = env("DATABASE_URL")` or version-appropriate config).
-   - Model `User`:
-     * `id` (`String @id @default(cuid())`)
-     * `email` (`String @unique`)
-     * `name` (`String`)
-     * `passwordHash` (`String`)
-     * `role` (`String @default("USER")`) — values: `"USER"` | `"ADMIN"`
-     * `plan` (`String @default("STARTER")`) — values: `"STARTER"` | `"PRO"` | `"ENTERPRISE"`
-     * `tokenQuota` (`Int @default(100000)`)
-     * `tokensUsed` (`Int @default(0)`)
-     * `createdAt` (`DateTime @default(now())`)
-     * `updatedAt` (`DateTime @updatedAt`)
-3. **Create Singleton Client (`src/lib/db.ts`):** Export a hot-reload-safe PrismaClient singleton using `globalThis` (Next.js dev best practice).
-4. **Create Pure ESM Seed (`prisma/seed.mjs`):**
-   - Plain Node.js ESM (do NOT require `tsx` or `ts-node`). Uses `bcryptjs` + `@prisma/client`.
-   - Upserts 2 deterministic dev accounts:
-     * Admin: `admin@nexusai.dev` / `Admin1234!` (`role: "ADMIN"`, `plan: "ENTERPRISE"`, `tokenQuota: 50000000`, `tokensUsed: 12450000`)
-     * User: `user@nexusai.dev` / `User1234!` (`role: "USER"`, `plan: "PRO"`, `tokenQuota: 5000000`, `tokensUsed: 1840000`)
-5. **Initialize Local SQLite DB:** Run `npx prisma generate`, `npx prisma db push`, and `node prisma/seed.mjs` to prove the local database is live and seeded.
+1. **Migrate `src/components/vendor/charts.tsx` (`<lp-chart>`):**
+   - Create `src/components/vendor/quix-charts-register.ts` (`'use client'`) exporting idempotent `registerQuixCharts()` guarded by `if (typeof window === "undefined") return;`.
+   - Deduplicate the 5x boilerplate into ONE `LPChart` class while preserving all 5 chart renderers verbatim: `income-expense`, `spend-doughnut`, `market-pie`, `savings-ring`, `portfolio-donut`.
+   - Apply ONLY 3 surgical upgrades:
+     a) Prepend `Vazirmatn, Inter, ` to Canvas `FONT`.
+     b) Respect `prefers-reduced-motion: reduce` (render steady frame `t = 2.5` when reduced motion is preferred).
+     c) Support an optional `data` JSON attribute so title, subtitle, total, labels, and slice/series values can be overridden cleanly per instance (falling back to original demo values if omitted).
+   - Create `src/components/vendor/quix-charts.tsx` (`'use client'`) exporting typed `QuixChart` (`type`, `color?`, `size?`, `speed?`, `paused?`, `data?`, `className?`), registering in `useEffect` (SSR-safe).
+   - Delete raw `src/components/vendor/charts.tsx`.
+2. **Inspect & Verify Installed `beui.dev` Charts (READ-ONLY visuals):**
+   - Locate where `shadcn` installed the 5 `beui.dev` chart components (`line-chart`, `bar-chart`, `sparkline`, `status-bar`, `volume-profile` and their sub-modules).
+   - Do NOT redesign or rewrite them. Verify their exact TypeScript props (especially `series`/`data`, `labels`, `formatValue`, `className`) and check `globals.css` so dark mode tokens stay intact.
+3. **Update `VENDOR_INDEX.md`:**
+   - Append compact, exact API entries for `QuixChart` and all 5 `beui.dev` chart components (exact import path, exported symbol names, required data shapes, and `labels`/`formatValue` props) so Phases 3 & 4 NEVER read vendor source code again.
 
 ### Hard Rules
 - NEVER run `npm install`.
-- Do NOT touch any UI components or `src/components/vendor/**`.
-- Do NOT build Auth API routes or Login UI yet (those are TASK 2.2 and TASK 2.3).
+
+### Verification
+- Run `npm run typecheck` AND `npm run build`. Both must PASS.
+
+---
+
+## TASK 3.1: Phase 3 Database Expansion — Telemetry, API Keys, Crypto Invoices & Seed
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** NONE (pure Prisma 6 schema, seed & backend query layer)
+> - **DISABLED SKILLS:** ALL custom skills
+
+### Allowed Scope
+- EDIT: `prisma/schema.prisma`, `prisma/seed.mjs`
+- CREATE: `src/lib/admin-metrics.ts`
+
+### Exact Instructions
+1. **Expand `prisma/schema.prisma` (Prisma 6 SQLite, keeping existing `User` fields intact):**
+   - Add model `ApiKey`:
+     * `id` (`String @id @default(cuid())`), `userId` (`String`), `user` (`User @relation(fields: [userId], references: [id], onDelete: Cascade)`), `name` (`String`), `keyPrefix` (`String`), `keyHash` (`String @unique`), `scope` (`String @default("INFERENCE")`), `isActive` (`Boolean @default(true)`), `lastUsedAt` (`DateTime?`), `createdAt` (`DateTime @default(now())`)
+   - Add model `UsageLog`:
+     * `id` (`String @id @default(cuid())`), `userId` (`String`), `user` (`User @relation(...)`), `endpoint` (`String`), `region` (`String`), `tokens` (`Int`), `latencyMs` (`Int`), `statusCode` (`Int`), `createdAt` (`DateTime @default(now())`)
+   - Add model `CryptoInvoice`:
+     * `id` (`String @id @default(cuid())`), `invoiceCode` (`String @unique`), `userId` (`String`), `user` (`User @relation(...)`), `plan` (`String`), `amountUsd` (`Int`), `asset` (`String` — `"USDT"` | `"USDC"`), `network` (`String` — `"TRC-20"` | `"ERC-20"`), `depositAddress` (`String`), `status` (`String @default("PENDING")` — `"PENDING"` | `"CONFIRMED"` | `"EXPIRED"`), `txHash` (`String?`), `confirmedAt` (`DateTime?`), `createdAt` (`DateTime @default(now())`)
+   - Add model `SystemFlag`:
+     * `key` (`String @id`), `enabled` (`Boolean @default(true)`), `updatedAt` (`DateTime @updatedAt`)
+2. **Update `prisma/seed.mjs` (idempotent ESM):**
+   - Preserve the 2 existing users (`admin@nexusai.dev`, `user@nexusai.dev`) and upsert 2 additional realistic sample team users so the Admin table has meaningful rows.
+   - Seed realistic 14-day `UsageLog` records across endpoints (`/v1/audit`, `/v1/pipeline`, `/v1/embed`) and regions (`EU-Central`, `US-East`, `ME-Edge`, `AP-South`), 3–4 `CryptoInvoice` rows (`USDT`/`USDC`, confirmed & pending), 2 hashed `ApiKey` rows for `user@nexusai.dev`, and 2 `SystemFlag` toggles (`crypto_webhooks_enabled`, `edge_autoscaling`).
+3. **Create `src/lib/admin-metrics.ts`:**
+   - Pure server-side Prisma aggregation helpers returning typed data shaped cleanly for the Admin Dashboard (total users, MRR/crypto revenue, total tokens, 14-day volume series, latency distribution bins for `VolumeProfile`, 30-period uptime history for `StatusBar`, payment asset share for `QuixChart`, user list, and system flags).
+4. **Sync DB:** Run `npx prisma generate`, `npx prisma db push`, and `node prisma/seed.mjs`.
+
+### Hard Rules
+- NEVER run `npm install`. NEVER store plaintext API keys in DB.
 
 ### Verification
 - Run `node prisma/seed.mjs`, `npm run typecheck`, AND `npm run build`. All must PASS.
 
 ---
 
-## TASK 2.2: Auth Engine — Password Hashing, JWT Cookie Session, API Routes & RBAC Proxy
+## TASK 3.2: Admin Backend — Server-Enforced RBAC API Routes
 
 > 🚦 **MANAGED CUSTOM SKILL GATE:**
-> - **ACTIVE SKILLS:** NONE (pure backend/security task)
+> - **ACTIVE SKILLS:** NONE (pure security & API layer)
 > - **DISABLED SKILLS:** ALL custom skills
 
 ### Allowed Scope
-- CREATE: `src/lib/auth.ts`, `src/lib/validators/auth.ts`, `src/app/api/auth/register/route.ts`, `src/app/api/auth/login/route.ts`, `src/app/api/auth/logout/route.ts`, `src/app/api/auth/me/route.ts`
-- EDIT: `src/proxy.ts` (add edge-compatible JWT verification & RBAC route protection)
+- CREATE: `src/lib/validators/admin.ts`, `src/app/api/admin/overview/route.ts`, `src/app/api/admin/users/[id]/route.ts`, `src/app/api/admin/flags/route.ts`
 
 ### Exact Instructions
-1. **`src/lib/validators/auth.ts`:** Strict `zod` schemas for `registerSchema` (`name`, `email`, `password` min 8 chars) and `loginSchema` (`email`, `password`).
-2. **`src/lib/auth.ts`:**
-   - Password hashing & timing-safe comparison via `bcryptjs` (cost factor 12).
-   - Stateless JWT signing & verification via `jose` (`HS256`, 7-day expiry, payload: `sub`, `email`, `role`, `name`) reading `JWT_SECRET` with a clear dev fallback warning if unset.
-   - Cookie helpers setting `nexus_session` with `httpOnly: true`, `sameSite: "lax"`, `secure: process.env.NODE_ENV === "production"`, `path: "/"`.
-   - `getCurrentUser()` helper for Server Components / API routes that verifies the cookie and fetches safe user fields (NEVER select or return `passwordHash`).
+1. **Strict Server-Side Admin Guard:** Every handler MUST call `getCurrentUser()` and immediately return `401` if unauthenticated or `403` if `user.role !== "ADMIN"` (defense-in-depth independent of `src/proxy.ts`).
+2. **`src/lib/validators/admin.ts`:** Strict `zod` schemas for:
+   - `updateUserSchema`: optional `role` (`"USER" | "ADMIN"`), `plan` (`"STARTER" | "PRO" | "ENTERPRISE"`), `tokenQuota` (positive int bounded `10000`–`500000000`).
+   - `toggleFlagSchema`: `key` (allowed enum: `"crypto_webhooks_enabled" | "edge_autoscaling"`), `enabled` (`boolean`).
 3. **API Routes:**
-   - `POST /api/auth/register`: validates body, normalizes email lowercase, checks duplicate email, hashes password, creates `User` (`role: "USER"` hardcoded — NEVER accept `role` from request body), sets session cookie, returns `201` with safe user JSON.
-   - `POST /api/auth/login`: validates body, verifies password, returns generic `401` ("Invalid credentials") on either missing user or wrong password (no user enumeration), sets session cookie.
-   - `POST /api/auth/logout`: clears `nexus_session` cookie.
-   - `GET /api/auth/me`: returns `{ user }` or `401`.
-4. **RBAC Protection in `src/proxy.ts`:**
-   - Preserve existing locale redirect logic intact.
-   - Verify `nexus_session` with `jose` (`jwtVerify`, Edge/Proxy compatible):
-     * Unauthenticated access to `/${locale}/dashboard(.*)` or `/${locale}/admin(.*)` -> redirect to `/${locale}/login`.
-     * Authenticated `USER` accessing `/${locale}/admin(.*)` -> redirect to `/${locale}/dashboard`.
-     * Authenticated user accessing `/${locale}/login` or `/${locale}/register` -> redirect to `/${locale}/dashboard` (or `/${locale}/admin` if `ADMIN`).
+   - `GET /api/admin/overview`: returns aggregated metrics from `src/lib/admin-metrics.ts`.
+   - `PATCH /api/admin/users/[id]`: validates body, prevents an admin from demoting their own `role` (lockout guard), updates user safely, returns updated safe user fields (NEVER `passwordHash`).
+   - `PATCH /api/admin/flags`: upserts the requested `SystemFlag` and returns updated flags.
 
 ### Hard Rules
-- NEVER run `npm install`.
-- NEVER expose `passwordHash` in any API response or JWT payload.
-- NEVER trust `role` from client input during registration.
+- NEVER run `npm install`. NEVER expose `passwordHash`.
 
 ### Verification
 - Run `npm run typecheck` AND `npm run build`. Both must PASS.
 
 ---
 
-## TASK 2.3: Bilingual Auth UI — `/login`, `/register` & Live Navbar Auth State
+## TASK 3.3: Bilingual Admin Dashboard UI (`/[locale]/admin`)
 
 > 🚦 **MANAGED CUSTOM SKILL GATE:**
 > - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md` (Mode 1: DURING), `~/.agents/skills/modern-web-guidance`, `.agents/skills/stageshow/references/craft.md`
 > - **DISABLED SKILLS:** `antislop-copywriting`, `antislop-pixel`, global `stageshow`
-> - **SKILL TRANSITION:** Entering Phase 2 UI. Keep `antislop-ui` (Mode 1) and `modern-web-guidance` active from line 1.
+> - **SKILL TRANSITION:** Entering Phase 3 UI. Consult `VENDOR_INDEX.md` ONLY — NEVER read vendor source files.
 
 ### Allowed Scope
-- CREATE: `src/components/auth/auth-shell.tsx`, `src/components/auth/login-form.tsx`, `src/components/auth/register-form.tsx`, `src/app/[locale]/login/page.tsx`, `src/app/[locale]/register/page.tsx`
-- EDIT: `src/lib/i18n.ts` (add natural Persian & English auth labels/errors), `src/components/layout/navbar.tsx`, `src/app/[locale]/layout.tsx` (pass current session user safely to Navbar)
+- CREATE: `src/components/admin/admin-shell.tsx`, `src/components/admin/admin-charts.tsx`, `src/components/admin/users-table.tsx`, `src/components/admin/system-controls.tsx`, `src/app/[locale]/admin/page.tsx`
+- EDIT: `src/lib/i18n.ts` (add natural Persian & English admin copy)
 
 ### Exact Instructions
-1. Build `auth-shell.tsx`: clean, distraction-free dark surface (`#121215`, `border-white/10`), crisp typography, zero decorative gradients or pulsing dots, fully responsive at `375px` with `min-h-11` inputs and buttons.
-2. Build `login-form.tsx` and `register-form.tsx` (`'use client'`):
-   - Use `react-hook-form` + `@hookform/resolvers/zod` bound to `src/lib/validators/auth.ts`.
-   - On submit, call `/api/auth/login` or `/api/auth/register`, show compact `<QuixLoader type="dot-sparkle" size={20} />` from `@/components/vendor/quix` while submitting, display localized errors via inline field messages + `sonner` toast, and redirect via `router.push` + `router.refresh()` to `/${locale}/dashboard` (or `/${locale}/admin` for `ADMIN`).
-   - Add a subtle, clearly labeled "Dev Demo Accounts" helper box ONLY in `process.env.NODE_ENV !== "production"` (or subtle hint) showing the seeded credentials? Skip hardcoded passwords in client bundle — just keep the form clean and real.
-   - Ensure email and password inputs use `dir="ltr"` with logical padding so typing English emails in `/fa` never scrambles.
-3. Update `src/app/[locale]/layout.tsx` and `src/components/layout/navbar.tsx`:
-   - Read current user server-side via `getCurrentUser()` and pass a minimal safe `user` prop (`name`, `role`) to `Navbar`.
-   - When logged in: replace Login / Create Account buttons with a clean link to Dashboard (and Admin link if `role === "ADMIN"`) plus a Logout button calling `POST /api/auth/logout`.
-   - Note: Because `layout.tsx` reads cookies, verify static/dynamic rendering compiles cleanly with `npm run build`.
+1. **Server Page (`src/app/[locale]/admin/page.tsx`):**
+   - Verify `getCurrentUser()` and `role === "ADMIN"` server-side (redirect to `/${locale}/dashboard` or `/${locale}/login` if unauthorized).
+   - Fetch real aggregated metrics from `src/lib/admin-metrics.ts` and pass serialized props to Client panels.
+2. **Chart Composition (`src/components/admin/admin-charts.tsx` — `'use client'`):**
+   - Import directly from paths listed in `VENDOR_INDEX.md`:
+     * `beui` **`BarChart`**: Daily token & request throughput across the last 14 days (passing localized `labels` and `formatValue`).
+     * `beui` **`StatusBar`**: 30-slot infrastructure & crypto webhook uptime bar (with localized status labels).
+     * `beui` **`VolumeProfile`**: Request density by latency bucket (ms) showing Point of Control & Value Area (passing localized `labels`).
+     * `QuixChart` (`type="income-expense"` and `type="market-pie"`): Feed real DB revenue/settlement breakdown via `data` prop so zero demo strings ("New car fund", "Food", etc.) ever appear.
+   - Wrap numeric chart SVGs cleanly so RTL (`/fa`) keeps axes readable while card headers, legends, and tooltips show natural Persian.
+3. **Interactive Admin Controls (`system-controls.tsx` & `users-table.tsx`):**
+   - In `system-controls.tsx`, use `QuixToggle` (`type="carbon"`, controlled via `checked` + `onChange`) wired to `PATCH /api/admin/flags` with optimistic UI + `sonner` toast feedback.
+   - In `users-table.tsx`, render a responsive table (horizontally scrollable container with `min-w-0` so `375px` never overflows) allowing the admin to change a user's `plan` (`STARTER` / `PRO` / `ENTERPRISE`) or `role` via `PATCH /api/admin/users/[id]` with live toast confirmation and `router.refresh()`.
 
 ### Hard Rules
-- NEVER run `npm install`.
-- NEVER read or edit `src/components/vendor/**` (check `VENDOR_INDEX.md` only).
-- Write natural, idiomatic Persian (zero literal translations).
+- NEVER run `npm install`. NEVER read or edit `src/components/vendor/**`.
+- Use `min-h-11` on interactive controls and `<span dir="ltr" className="inline-block tabular-nums">` for mixed technical tokens/emails in Persian.
+
+### Verification
+- Run `npm run typecheck` AND `npm run build`. Both must PASS.
+
+---
+
+## TASK 3.4: Phase 3 Admin Dashboard Anti-Slop, RTL/Bidi & Mobile Audit
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md`, `.agents/skills/antislop-copywriting/SKILL.md`, `.agents/skills/antislop-layoutmobile/SKILL.md`, `.agents/skills/antislop-code/SKILL.md`
+> - **DISABLED SKILLS:** `stageshow`, `antislop-pixel`
+> - **SKILL TRANSITION:** Start a FRESH chat. Automatically use **Mode 2 (AFTER)** — produce a prioritized numbered findings list for Admin Dashboard files ONLY, and wait for user approval before editing.
+
+### Allowed Scope
+- EDIT ONLY (after user approval): `src/components/admin/**`, `src/app/[locale]/admin/page.tsx`, `src/lib/i18n.ts`
+
+### Audit Focus
+- Verify zero hardcoded English demo strings leaked inside `beui` or `QuixChart` widgets on `/fa/admin`.
+- Verify zero `375px` horizontal page overflow on `/fa/admin` and `/en/admin`.
+- Verify natural Persian copy, clean Bidi isolation on emails/metrics/ms, and reduced-motion compliance.
+
+### Verification
+- Run `npm run typecheck` AND `npm run build`. Both must PASS.
+
+---
+
+## TASK 4.1: User Workspace APIs & Real HMAC-Signed Crypto Webhook Engine
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** NONE (pure backend, crypto security & Prisma transactions)
+> - **DISABLED SKILLS:** ALL custom skills
+
+### Allowed Scope
+- CREATE: `src/lib/crypto-billing.ts`, `src/lib/validators/dashboard.ts`, `src/app/api/dashboard/overview/route.ts`, `src/app/api/dashboard/keys/route.ts`, `src/app/api/dashboard/keys/[id]/route.ts`, `src/app/api/billing/crypto/checkout/route.ts`, `src/app/api/webhooks/crypto/route.ts`, `src/app/api/billing/crypto/simulate/route.ts`
+- EDIT: `.env` & `.env.example` (add `CRYPTO_WEBHOOK_SECRET="replace-with-webhook-hmac-secret"`)
+
+### Exact Instructions
+1. **API Keys Management (`/api/dashboard/keys` & `/api/dashboard/keys/[id]`):**
+   - `GET`: returns current user's keys (`id`, `name`, `keyPrefix`, `scope`, `isActive`, `lastUsedAt`, `createdAt` — NEVER `keyHash`).
+   - `POST`: validates `name` & `scope` via `zod`, generates 32 random bytes via Node `crypto.randomBytes`, formats `nx_live_<hex>`, stores ONLY `keyPrefix` (first 12 chars) and SHA-256 `keyHash`, and returns the plaintext key **ONCE** in the `201` JSON response.
+   - `PATCH` / `DELETE` (`[id]`): strictly scoped to `where: { id, userId: currentUser.id }` (prevents IDOR across users) to toggle `isActive` or revoke a key.
+2. **Crypto Checkout & HMAC Webhook (`src/lib/crypto-billing.ts`, `/api/billing/crypto/checkout`, `/api/webhooks/crypto`):**
+   - `POST /api/billing/crypto/checkout`: creates a `PENDING` `CryptoInvoice` for `PRO` ($49 / 5M quota) or `ENTERPRISE` ($199 / 50M quota) in `USDT` (`TRC-20`) or `USDC` (`ERC-20`), returning invoice code, deposit address, and exact amount.
+   - `POST /api/webhooks/crypto`:
+     * Reads raw request text (`await req.text()`).
+     * Verifies `x-nexus-signature` header using `crypto.createHmac("sha256", secret).update(rawBody).digest("hex")` compared with `crypto.timingSafeEqual` (returns `401` on mismatch).
+     * Runs an **idempotent `prisma.$transaction`**: if invoice is already `CONFIRMED`, returns `200 { idempotent: true }` without double-crediting; otherwise marks invoice `CONFIRMED` with `txHash` + `confirmedAt` and upgrades user's `plan` and `tokenQuota`.
+   - `POST /api/billing/crypto/simulate`: **STRICTLY gated** by `if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Forbidden" }, { status: 403 })`; requires authenticated owner of the invoice, internally signs a valid HMAC payload using `CRYPTO_WEBHOOK_SECRET`, and executes the exact same settlement logic so local E2E testing verifies real signature + transaction flow.
+3. **`GET /api/dashboard/overview`:** Returns current user's quota, daily token series (for `beui` `LineChart`), KPI sparkline arrays (for `beui` `Sparkline`), endpoint distribution (for `QuixChart`), keys count, and recent invoices.
+
+### Hard Rules
+- NEVER run `npm install`. NEVER skip `userId` ownership checks (zero IDOR). NEVER skip `timingSafeEqual` on webhook verification.
+
+### Verification
+- Run `npm run typecheck` AND `npm run build`. Both must PASS.
+
+---
+
+## TASK 4.2: Bilingual User Dashboard & Scoped API Keys UI (`/[locale]/dashboard`)
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md` (Mode 1: DURING), `~/.agents/skills/modern-web-guidance`, `.agents/skills/stageshow/references/craft.md`
+> - **DISABLED SKILLS:** `antislop-copywriting`, `antislop-pixel`, global `stageshow`
+> - **SKILL TRANSITION:** Consult `VENDOR_INDEX.md` ONLY — NEVER read vendor source files.
+
+### Allowed Scope
+- CREATE: `src/components/dashboard/dashboard-shell.tsx`, `src/components/dashboard/usage-overview.tsx`, `src/components/dashboard/api-keys-panel.tsx`, `src/app/[locale]/dashboard/page.tsx`
+- EDIT: `src/lib/i18n.ts` (add natural Persian & English user dashboard copy)
+
+### Exact Instructions
+1. **Server Page (`src/app/[locale]/dashboard/page.tsx`):** Verify `getCurrentUser()` server-side, load user's real usage, keys, and invoices directly from Prisma, and render `DashboardShell` (clean navigation tabs between Overview `/${locale}/dashboard` and Crypto Billing `/${locale}/dashboard/billing`).
+2. **Usage Telemetry (`usage-overview.tsx` — `'use client'`):**
+   - 3 KPI summary cards (Tokens Used, Avg Latency, Active Keys), each featuring a compact `beui` **`Sparkline`** (`VENDOR_INDEX.md`).
+   - Primary consumption chart using `beui` **`LineChart`** with localized `labels` and `formatValue`.
+   - Plan quota & endpoint breakdown side-by-side using `QuixProgress` (`type="half-arc"`, real percentage value) and `QuixChart` (`type="spend-doughnut"`, real endpoint share via `data` prop — zero hardcoded demo copy).
+3. **Scoped API Keys Panel (`api-keys-panel.tsx` — `'use client'`):**
+   - Create-key form (`name` + `scope`), calling `POST /api/dashboard/keys`, showing a one-time reveal banner with Copy button (key string strictly `dir="ltr"` + `font-mono` + `select-all`).
+   - Key list with `QuixToggle` (`type="power-gradient"`, controlled `checked` + `onChange`) wired to `PATCH /api/dashboard/keys/[id]` to enable/disable keys, plus a Revoke button (`DELETE`) with `sonner` confirmation feedback.
+
+### Hard Rules
+- NEVER run `npm install`. NEVER read or edit `src/components/vendor/**`.
+
+### Verification
+- Run `npm run typecheck` AND `npm run build`. Both must PASS.
+
+---
+
+## TASK 4.3: Bilingual Crypto Billing & Plan Upgrade UI (`/[locale]/dashboard/billing`)
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md` (Mode 1: DURING), `~/.agents/skills/modern-web-guidance`, `.agents/skills/stageshow/references/craft.md`
+> - **DISABLED SKILLS:** `antislop-copywriting`, `antislop-pixel`, global `stageshow`
+
+### Allowed Scope
+- CREATE: `src/components/dashboard/crypto-billing-panel.tsx`, `src/app/[locale]/dashboard/billing/page.tsx`
+- EDIT: `src/lib/i18n.ts` (add natural Persian & English crypto checkout copy)
+
+### Exact Instructions
+1. **Server Page (`src/app/[locale]/dashboard/billing/page.tsx`):** Verify `getCurrentUser()`, fetch user's active plan, quota, and `CryptoInvoice` history, and pass to `CryptoBillingPanel` inside `DashboardShell`.
+2. **Crypto Checkout Flow (`crypto-billing-panel.tsx` — `'use client'`):**
+   - Plan cards (`PRO` $49 / `ENTERPRISE` $199) + asset/network selector (`USDT · TRC-20` / `USDC · ERC-20`) with crisp Tether/USDC SVGs (referencing `.agents/skills/stageshow/kit/brands/` SVGs with explicit `width`/`height`).
+   - Creating an invoice calls `POST /api/billing/crypto/checkout`, opens the live settlement box showing:
+     * Deposit address & invoice code (`dir="ltr"` + `font-mono` + Copy button).
+     * `QuixProgress` (`type="step-segments"`, `dir={dir}`, localized steps: Invoice Created -> Awaiting Transfer -> Signature Verified -> Plan Active).
+     * In non-production (`process.env.NODE_ENV !== "production"`), render a clearly labeled Dev Webhook Test action using `QuixToggle` (`type="arrow-swipe"`) that triggers `POST /api/billing/crypto/simulate` to test real HMAC webhook settlement and watch the plan & progress bar upgrade live!
+   - Responsive Invoice History table (`invoiceCode`, `plan`, `amount`, `asset/network`, `status`, `date`) with zero horizontal overflow at `375px`.
+
+### Hard Rules
+- NEVER run `npm install`. NEVER read or edit `src/components/vendor/**`.
+
+### Verification
+- Run `npm run typecheck` AND `npm run build`. Both must PASS.
+
+---
+
+## TASK 4.4: Phase 4 User Dashboard & Billing Anti-Slop, RTL/Bidi & Mobile Audit
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md`, `.agents/skills/antislop-copywriting/SKILL.md`, `.agents/skills/antislop-layoutmobile/SKILL.md`, `.agents/skills/antislop-code/SKILL.md`
+> - **DISABLED SKILLS:** `stageshow`, `antislop-pixel`
+> - **SKILL TRANSITION:** Start a FRESH chat. Automatically use **Mode 2 (AFTER)** — output prioritized numbered findings list for Phase 4 files ONLY, and wait for user approval before editing.
+
+### Allowed Scope
+- EDIT ONLY (after user approval): `src/components/dashboard/**`, `src/app/[locale]/dashboard/**`, `src/lib/i18n.ts`
 
 ### Verification
 - Run `npm run typecheck` AND `npm run build`. Both must PASS.

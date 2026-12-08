@@ -3,7 +3,7 @@
 import { animate, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EASE_OUT } from "@/lib/ease";
-import { useLocale } from "@/lib/i18n";
+import { useLocale } from "@/lib/beui-i18n";
 import { cn } from "@/lib/utils";
 
 export interface NumberTickerProps {

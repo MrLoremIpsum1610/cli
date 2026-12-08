@@ -11,7 +11,7 @@ import { type ComponentProps, useId, useState } from "react";
 import { NumberTicker } from "@/components/motion/number-ticker";
 import { EASE_OUT, SPRING_LAYOUT } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
-import { useMessages } from "@/lib/i18n";
+import { useMessages } from "@/lib/beui-i18n";
 import { cn } from "@/lib/utils";
 import { XYInspector } from "./xy/inspector";
 import { type XYChartMessages, xyChartMessages } from "./xy/messages";
