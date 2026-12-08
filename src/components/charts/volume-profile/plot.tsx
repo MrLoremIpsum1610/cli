@@ -32,6 +32,7 @@ export function VolumeProfilePlot({
     formatPrice,
     formatVolume,
     color,
+    tailColor,
     pocColor,
     activeIndex,
     setActive,
@@ -71,11 +72,11 @@ export function VolumeProfilePlot({
     );
   return (
     <div data-slot="volume-profile-plot" className={cn("min-w-0", showAxes && "pb-6")}>
-      <div className={cn("flex h-80 min-w-0 gap-3", className)}>
+      <div dir="ltr" className={cn("flex h-80 min-w-0 gap-3", className)}>
         {showAxes ? (
           <div
             aria-hidden="true"
-            className="relative shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground sm:text-xs"
+            className="relative shrink-0 text-right font-sans text-[11px] tabular-nums text-muted-foreground sm:text-xs"
           >
             {[1, 0.75, 0.5, 0.25, 0].map((position) => (
               <span key={position}>
@@ -116,12 +117,16 @@ export function VolumeProfilePlot({
                 <motion.div
                   className={cn("h-full w-full rounded-r-sm", barClassName)}
                   style={{
-                    backgroundColor: item.isPoc ? pocColor : color,
+                    backgroundColor: item.isPoc
+                      ? pocColor
+                      : item.inValueArea || !valueArea
+                        ? color
+                        : (tailColor ?? color),
                     transformOrigin: "left",
                   }}
                   initial={{ opacity: 0, transform: `scaleX(${item.proportion})` }}
                   animate={{
-                    opacity: item.isPoc || item.inValueArea || !valueArea ? 0.9 : 0.3,
+                    opacity: item.isPoc || item.inValueArea || !valueArea || tailColor ? 0.92 : 0.3,
                     transform: `scaleX(${item.proportion})`,
                   }}
                   transition={{
@@ -140,7 +145,10 @@ export function VolumeProfilePlot({
                     className="absolute inset-x-0 top-1/2 border-t border-dashed"
                     style={{ borderColor: pocColor }}
                   >
-                    <span className="absolute right-0 -translate-y-1/2 rounded-full bg-background px-1.5 py-px font-mono text-[11px] leading-none font-medium text-foreground">
+                    <span
+                      dir="auto"
+                      className="absolute right-0 -translate-y-1/2 rounded-full bg-background px-1.5 py-0.5 font-sans text-[11px] leading-none font-medium tracking-normal [letter-spacing:0] text-foreground"
+                    >
                       {t("pocBadge")}
                     </span>
                   </span>
@@ -223,9 +231,9 @@ export function VolumeProfilePlot({
           {showAxes ? (
             <div
               aria-hidden="true"
-              className="absolute inset-x-0 top-full mt-2 flex justify-between font-mono text-[11px] tabular-nums text-muted-foreground sm:text-xs"
+              className="absolute inset-x-0 top-full mt-2 flex justify-between font-sans text-[11px] tabular-nums text-muted-foreground sm:text-xs"
             >
-              <span>0</span>
+              <span>{formatVolume(0)}</span>
               <span>{formatVolume(maxVolume / 2)}</span>
               <span>{formatVolume(maxVolume)}</span>
             </div>

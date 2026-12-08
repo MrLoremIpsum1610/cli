@@ -31,7 +31,7 @@ export function StatusBarLegend({
           <li key={status.id} className="flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="h-3 w-1.5 rounded-full"
+              className="h-3 w-1.5 rounded-[3px]"
               style={{ backgroundColor: status.color }}
             />
             <span>{status.label}</span>

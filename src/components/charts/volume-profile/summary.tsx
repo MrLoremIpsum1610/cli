@@ -1,9 +1,20 @@
 "use client";
 
+import { useLocale } from "@/lib/beui-i18n";
 import { cn } from "@/lib/utils";
 import { useVolumeProfile } from "./context";
 
+function formatSharePercent(share: number, locale?: string): string {
+  if (!locale) return `${(share * 100).toFixed(1)}%`;
+  return new Intl.NumberFormat(locale, {
+    style: "percent",
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(share);
+}
+
 export function VolumeProfileSummary({ className }: { className?: string }) {
+  const { locale } = useLocale();
   const { rows, totalVolume, poc, valueArea, formatPrice, formatVolume, unit, color, pocColor, t } =
     useVolumeProfile();
   if (!rows.length) return null;
@@ -16,7 +27,7 @@ export function VolumeProfileSummary({ className }: { className?: string }) {
     >
       <div className="space-y-1.5">
         <dt className="text-muted-foreground">{t("totalVolume")}</dt>
-        <dd className="font-mono font-medium tabular-nums">
+        <dd className="font-sans font-medium tabular-nums">
           {t("amount", { volume: formatVolume(totalVolume), unit })}
         </dd>
       </div>
@@ -29,7 +40,7 @@ export function VolumeProfileSummary({ className }: { className?: string }) {
           />
           {t("poc")}
         </dt>
-        <dd className="font-mono font-medium tabular-nums">{poc ? formatPrice(poc.price) : "–"}</dd>
+        <dd className="font-sans font-medium tabular-nums">{poc ? formatPrice(poc.price) : "–"}</dd>
       </div>
       {valueArea ? (
         <div className="col-span-2 space-y-1.5 sm:col-span-1">
@@ -41,11 +52,11 @@ export function VolumeProfileSummary({ className }: { className?: string }) {
             />
             {t("valueArea", { target: Math.round(valueArea.target * 100) })}
           </dt>
-          <dd className="font-mono font-medium tabular-nums">
+          <dd className="font-sans font-medium tabular-nums">
             {formatPrice(valueArea.priceLow)} – {formatPrice(valueArea.priceHigh)}
           </dd>
           <dd className="text-muted-foreground">
-            {t("shareOfVolume", { share: `${(valueArea.share * 100).toFixed(1)}%` })}
+            {t("shareOfVolume", { share: formatSharePercent(valueArea.share, locale) })}
           </dd>
         </div>
       ) : null}

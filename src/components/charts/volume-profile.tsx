@@ -20,6 +20,7 @@ export function VolumeProfile({
   formatVolume,
   valueArea,
   color,
+  tailColor,
   pocColor,
   activeId,
   defaultActiveId,
@@ -37,6 +38,7 @@ export function VolumeProfile({
     formatVolume,
     valueArea,
     color,
+    tailColor,
     pocColor,
     activeId,
     defaultActiveId,
@@ -81,7 +83,7 @@ export function VolumeProfile({
                     })}
                   </th>
                   <td>{model.formatVolume(row.volume)}</td>
-                  <td>{(row.share * 100).toFixed(1)}%</td>
+                  <td>{model.formatPct(row.share)}</td>
                   <td>
                     {row.isPoc
                       ? model.t("poc")

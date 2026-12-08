@@ -19,7 +19,7 @@ import { useElementWidth } from "../xy/use-width";
 import { useBarChart } from "./context";
 
 /** Gutter for value labels (vertical bars), in px. */
-const VALUE_AXIS = 44;
+const VALUE_AXIS = 56;
 const PAD = { top: 12, right: 12, bottom: 0 } as const;
 /** Fraction of each category slot the bars occupy. */
 const FILL = 0.7;
@@ -125,7 +125,7 @@ export function BarChartPlot({
   const stride = labelStride(n, bandLength, vertical ? 56 : 18);
 
   return (
-    <div className={cn("min-w-0 select-none", className)}>
+    <div dir="ltr" className={cn("min-w-0 select-none", className)}>
       <div ref={ref} className="relative w-full" style={{ height }}>
         {width > 0 ? (
           <>

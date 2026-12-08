@@ -56,7 +56,7 @@ export function StatusBarPlot({
   if (!rows.length)
     return <p className={cn("py-4 text-sm text-muted-foreground", className)}>{t("empty")}</p>;
   return (
-    <div data-slot="status-bar-plot" className={cn("min-w-0 space-y-1.5", className)}>
+    <div data-slot="status-bar-plot" dir="ltr" className={cn("min-w-0 space-y-1.5", className)}>
       <div
         ref={plotRef}
         className="relative h-11 rounded-md has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ring"
@@ -70,7 +70,7 @@ export function StatusBarPlot({
                 key={datum.id}
                 data-status-period={datum.id}
                 data-status={status.id}
-                className={cn("relative block h-8 min-w-0 flex-1 rounded-full", barClassName)}
+                className={cn("relative block h-8 min-w-0 flex-1 rounded-[4px]", barClassName)}
                 initial={{ opacity: 0 }}
                 whileInView={
                   reduce ? { opacity: 1 } : { opacity: 1, transform: ENTRANCE_TRANSFORM }
@@ -177,8 +177,8 @@ export function StatusBarPlot({
       </div>
       {showLabels ? (
         <div className="flex justify-between gap-4 text-xs text-muted-foreground">
-          <span>{rows[0].datum.label}</span>
-          <span>{rows.at(-1)?.datum.label}</span>
+          <bdi dir="auto">{rows[0].datum.label}</bdi>
+          <bdi dir="auto">{rows.at(-1)?.datum.label}</bdi>
         </div>
       ) : null}
       {children}

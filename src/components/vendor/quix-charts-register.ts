@@ -366,11 +366,14 @@ function registerChartsPack(): void {
           const a1 = a0 + v * TAU * p, m = (a0 + a1) / 2, o = 3 + (i === act && g.t > 1.4 ? 4 : 0), X = cx + Math.cos(m) * o, Y = cy + Math.sin(m) * o;
           x.beginPath(); x.moveTo(X, Y); x.arc(X, Y, r, a0, a1); x.closePath(); x.fillStyle = col; x.fill(); a0 = a1;
         });
+        const isFa = typeof document !== "undefined" && document.documentElement.lang === "fa";
         S.forEach(([v, col, s], i) => {
           const y = 72 + i * 22;
+          const pct = Math.round(v * 100);
+          const pctText = isFa ? `${new Intl.NumberFormat("fa-IR").format(pct)}٪` : `${pct}%`;
           fRR(x, PAD, y - 7, 10, 10, 3, col);
           T(x, s, PAD + 17, y + 1.5, { s: 11, c: SUB });
-          T(x, Math.round(v * 100) + "%", 118, y + 1.5, { s: 11, w: 600, al: "right" });
+          T(x, pctText, 118, y + 1.5, { s: 11, w: 600, al: "right" });
         });
       },
     },
@@ -569,7 +572,8 @@ function registerChartsPack(): void {
       this.cv.height = Math.round(s * H / W * d);
       this._d = d;
       this.cv.style.width = s + "px";
-      this.cv.style.height = s * H / W + "px";
+      this.cv.style.height = "auto";
+      this.cv.style.aspectRatio = `${W} / ${H}`;
       this.cv.style.borderRadius = 20 * this._k + "px";
     }
     _draw(t: number, ti = t): void {
@@ -595,7 +599,7 @@ function registerChartsPack(): void {
         console.error(e);
       }
       x.restore();
-      this.cv.setAttribute("aria-label", (d?.title || type || "") + " chart");
+      this.cv.setAttribute("aria-label", d?.title || type || "Chart");
     }
   }
 

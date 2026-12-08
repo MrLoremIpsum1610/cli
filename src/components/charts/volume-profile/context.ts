@@ -3,7 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { type ComponentProps, createContext, useContext, useMemo } from "react";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
-import { useMessages } from "@/lib/beui-i18n";
+import { useLocale, useMessages } from "@/lib/beui-i18n";
 import { useInspection } from "../xy/use-inspection";
 import { type VolumeProfileMessages, volumeProfileMessages } from "./messages";
 import { buildVolumeProfile, type VolumeProfileBin } from "./model";
@@ -24,8 +24,10 @@ export interface VolumeProfileProps extends ComponentProps<"section"> {
   /** Target fraction, default 0.7. Whole bins may cover less; the POC is always included.
    * Set false to hide the value area. Equal-volume POCs favor the lower price. */
   valueArea?: number | false;
-  /** Bar color for regular price levels. Default: "#0285f7" */
+  /** Bar color for value area levels. Default: "#0285f7" */
   color?: string;
+  /** Bar color for levels outside the value area (tail buckets). */
+  tailColor?: string;
   /** Color for the point of control bar and its marker. Default: "#f59e0b" */
   pocColor?: string;
   /** Id of the inspected bin, or null for none, for controlled use. */
@@ -46,16 +48,26 @@ export function useVolumeProfileModel({
   formatVolume = formatNumber,
   valueArea = 0.7,
   color = "#0285f7",
+  tailColor,
   pocColor = "#f59e0b",
   activeId,
   defaultActiveId = null,
   onActiveChange,
   labels,
 }: VolumeProfileProps) {
+  const { locale } = useLocale();
   const t = useMessages("volumeProfile", volumeProfileMessages, labels);
   const label = labelProp ?? t("label");
   const unit = unitProp ?? t("unit");
   const model = useMemo(() => buildVolumeProfile(data, valueArea), [data, valueArea]);
+  const formatPct = (share: number) =>
+    locale
+      ? new Intl.NumberFormat(locale, {
+          style: "percent",
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        }).format(share)
+      : `${(share * 100).toFixed(1)}%`;
   const {
     activeIndex,
     setActive,
@@ -74,7 +86,7 @@ export function useVolumeProfileModel({
     [
       t("range", { low: formatPrice(row.priceLow), high: formatPrice(row.priceHigh) }),
       t("amount", { volume: formatVolume(row.volume), unit }),
-      t("shareOfTotal", { share: `${(row.share * 100).toFixed(1)}%` }),
+      t("shareOfTotal", { share: formatPct(row.share) }),
       row.isPoc ? t("poc") : row.inValueArea ? t("inside") : null,
     ]
       .filter(Boolean)
@@ -86,7 +98,9 @@ export function useVolumeProfileModel({
     t,
     formatPrice,
     formatVolume,
+    formatPct,
     color,
+    tailColor,
     pocColor,
     describe,
     active,

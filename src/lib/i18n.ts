@@ -190,6 +190,7 @@ export interface Dictionary {
     title: string;
     subtitle: string;
     adminBadge: string;
+    navAriaLabel: string;
     navOverview: string;
     navWorkspace: string;
     kpis: {
@@ -200,6 +201,7 @@ export interface Dictionary {
       requestsUnit: string;
       slaTitle: string;
       avgLatencyLabel: string;
+      msUnit: string;
       workspacesTitle: string;
       activeKeysLabel: string;
     };
@@ -217,7 +219,6 @@ export interface Dictionary {
       revenueCardTitle: string;
       revenueCardSubtitle: string;
       quixRevenueTitle: string;
-      quixRevenueSubtitle: string;
       quixRevenueTotalLabel: string;
       confirmedLabel: string;
       pendingLabel: string;
@@ -226,8 +227,16 @@ export interface Dictionary {
       quixAssetTitle: string;
       quixAssetSubtitle: string;
       quixAssetTotalLabel: string;
+      emptyAssets: string;
+      revenueTableCaption: string;
+      periodCol: string;
+      assetsTableCaption: string;
+      assetCol: string;
+      amountCol: string;
+      shareCol: string;
       reqUnit: string;
       errUnit: string;
+      msUnit: string;
       statusLabels: {
         label: string;
         tableCaption: string;
@@ -280,6 +289,7 @@ export interface Dictionary {
     controls: {
       title: string;
       subtitle: string;
+      empty: string;
       offLabel: string;
       onLabel: string;
       activeState: string;
@@ -311,6 +321,8 @@ export interface Dictionary {
       subtitle: string;
       caption: string;
       scrollHint: string;
+      empty: string;
+      quotaBarLabel: string;
       colUser: string;
       colPlan: string;
       colRole: string;
@@ -584,6 +596,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       title: "کنسول عملیات و مدیریت دسترسی",
       subtitle: "پایش مصرف توکن، پایداری سرویس، جریان تسویه رمزارز و مدیریت سطح دسترسی کاربران.",
       adminBadge: "مدیر کل",
+      navAriaLabel: "ناوبری بخش‌های مدیریت",
       navOverview: "نمای کل سیستم",
       navWorkspace: "پنل کاربری من",
       kpis: {
@@ -594,6 +607,7 @@ const dictionaries: Record<Locale, Dictionary> = {
         requestsUnit: "درخواست ثبت‌شده",
         slaTitle: "پایداری سرویس (۳۰ بازه)",
         avgLatencyLabel: "میانگین تأخیر:",
+        msUnit: "میلی‌ثانیه",
         workspacesTitle: "فضاهای کاری ثبت‌شده",
         activeKeysLabel: "کلید API فعال:",
       },
@@ -601,7 +615,7 @@ const dictionaries: Record<Locale, Dictionary> = {
         uptimeTitle: "وضعیت پایداری نودها و وب‌هوک‌ها در ۳۰ بازه اخیر",
         uptimeSubtitle: "بازبینی وضعیت پاسخ‌دهی مسیرهای اجرا و تاییدیه پرداخت در ۱۴ روز گذشته",
         throughputTitle: "روند مصرف روزانه در ۱۴ روز اخیر",
-        throughputSubtitle: "برای بررسی جهش ترافیک بین توکن مصرفی و تعداد درخواست جابه‌جا شوید",
+        throughputSubtitle: "نمایش نمودار را بین توکن مصرفی و تعداد درخواست تغییر دهید",
         metricTokens: "توکن مصرفی",
         metricRequests: "تعداد درخواست",
         tokensSeriesName: "توکن پردازش‌شده",
@@ -611,7 +625,6 @@ const dictionaries: Record<Locale, Dictionary> = {
         revenueCardTitle: "جریان تسویه رمزارزی",
         revenueCardSubtitle: "مقایسه مبالغ تاییدشده با فاکتورهای در انتظار شبکه",
         quixRevenueTitle: "تسویه رمزارزی ۱۲ روزه",
-        quixRevenueSubtitle: "تاییدشده در برابر در انتظار",
         quixRevenueTotalLabel: "تسویه تاییدشده",
         confirmedLabel: "تاییدشده",
         pendingLabel: "در انتظار",
@@ -620,8 +633,16 @@ const dictionaries: Record<Locale, Dictionary> = {
         quixAssetTitle: "ترکیب استیبل‌کوین‌ها",
         quixAssetSubtitle: "حجم دلاری فاکتورها",
         quixAssetTotalLabel: "مجموع فاکتورها",
+        emptyAssets: "هنوز فاکتور رمزارزی برای نمایش سهم استیبل‌کوین ثبت نشده است.",
+        revenueTableCaption: "جدول جریان تسویه رمزارزی ۱۲ روزه",
+        periodCol: "بازه",
+        assetsTableCaption: "جدول سهم دارایی‌های پرداخت",
+        assetCol: "دارایی",
+        amountCol: "مبلغ دلاری",
+        shareCol: "سهم",
         reqUnit: "درخواست",
         errUnit: "خطا",
+        msUnit: "میلی‌ثانیه",
         statusLabels: {
           label: "تاریخچه پایداری سرویس",
           tableCaption: "داده‌های پایداری سرویس",
@@ -667,13 +688,14 @@ const dictionaries: Record<Locale, Dictionary> = {
           inside: "در محدوده اصلی",
           outside: "خارج از محدوده اصلی",
           totalVolume: "کل درخواست‌ها",
-          valueArea: "محدوده تراکم · هدف {target}%",
+          valueArea: "محدوده تراکم · هدف {target}٪",
           shareOfVolume: "{share} از ترافیک",
         },
       },
       controls: {
         title: "تنظیمات عملیاتی سیستم",
         subtitle: "کنترل آنی قابلیت‌های زیرساخت در پایگاه‌داده",
+        empty: "هیچ تنظیم سیستمی در پایگاه‌داده تعریف نشده است.",
         offLabel: "قطع",
         onLabel: "وصل",
         activeState: "فعال",
@@ -702,25 +724,27 @@ const dictionaries: Record<Locale, Dictionary> = {
       },
       usersTable: {
         title: "کاربران و سطح دسترسی (RBAC)",
-        subtitle: "مدیریت پلن و نقش کاربران؛ تغییر نقش مدیر فعال برای جلوگیری از قفل شدن دسترسی بسته است.",
+        subtitle: "مدیریت پلن و نقش کاربران؛ تغییر نقش مدیر فعال برای جلوگیری از قفل شدن دسترسی غیرفعال است.",
         caption: "فهرست کاربران و سطوح دسترسی سیستم",
         scrollHint: "در صفحه‌های کوچک جدول به صورت افقی اسکرول می‌شود",
+        empty: "هنوز هیچ حساب کاربری ثبت نشده است.",
+        quotaBarLabel: "میزان مصرف سهمیه توکن",
         colUser: "کاربر",
         colPlan: "پلن اشتراک",
         colRole: "نقش",
         colQuota: "مصرف / سهمیه",
         colKeys: "کلیدها",
         youBadge: "شما",
-        selfRoleLocked: "نقش حساب مدیر فعال قابل کاهش نیست",
+        selfRoleLocked: "امکان تغییر نقش حساب مدیر فعال وجود ندارد",
         planLabelPrefix: "تغییر پلن برای",
         roleLabelPrefix: "تغییر نقش برای",
         updateSuccess: "تغییرات حساب کاربری ذخیره شد.",
         updateError: "به‌روزرسانی حساب کاربری انجام نشد.",
         saving: "در حال ذخیره...",
         plans: {
-          STARTER: "Starter (پایه)",
-          PRO: "Pro (حرفه‌ای)",
-          ENTERPRISE: "Enterprise (سازمانی)",
+          STARTER: "پایه",
+          PRO: "حرفه‌ای",
+          ENTERPRISE: "سازمانی",
         },
         roles: {
           USER: "کاربر (USER)",
@@ -977,6 +1001,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       title: "Operations & RBAC Console",
       subtitle: "Monitor token throughput, service SLA, crypto settlement flow, and workspace permissions.",
       adminBadge: "Admin",
+      navAriaLabel: "Admin console navigation",
       navOverview: "Overview",
       navWorkspace: "User Workspace",
       kpis: {
@@ -987,6 +1012,7 @@ const dictionaries: Record<Locale, Dictionary> = {
         requestsUnit: "logged requests",
         slaTitle: "Service SLA (30 periods)",
         avgLatencyLabel: "Avg latency:",
+        msUnit: "ms",
         workspacesTitle: "Workspaces",
         activeKeysLabel: "Active API keys:",
       },
@@ -1004,7 +1030,6 @@ const dictionaries: Record<Locale, Dictionary> = {
         revenueCardTitle: "Crypto settlement flow",
         revenueCardSubtitle: "Confirmed settlements vs pending network invoices",
         quixRevenueTitle: "Crypto Settlement (12d)",
-        quixRevenueSubtitle: "Confirmed vs Pending",
         quixRevenueTotalLabel: "Confirmed USD",
         confirmedLabel: "Confirmed",
         pendingLabel: "Pending",
@@ -1013,8 +1038,16 @@ const dictionaries: Record<Locale, Dictionary> = {
         quixAssetTitle: "Stablecoin Mix",
         quixAssetSubtitle: "USD volume by asset",
         quixAssetTotalLabel: "Total billed",
+        emptyAssets: "No crypto invoices recorded yet to display stablecoin share.",
+        revenueTableCaption: "12-day crypto settlement breakdown",
+        periodCol: "Period",
+        assetsTableCaption: "Settlement asset share breakdown",
+        assetCol: "Asset",
+        amountCol: "Amount (USD)",
+        shareCol: "Share",
         reqUnit: "req",
         errUnit: "err",
+        msUnit: "ms",
         statusLabels: {
           label: "Service uptime history",
           tableCaption: "{label} data",
@@ -1066,7 +1099,8 @@ const dictionaries: Record<Locale, Dictionary> = {
       },
       controls: {
         title: "Runtime System Flags",
-        subtitle: "Persisted feature controls updated immediately in SQLite",
+        subtitle: "Persisted feature controls updated immediately across the platform",
+        empty: "No runtime system flags configured.",
         offLabel: "OFF",
         onLabel: "ON",
         activeState: "Active",
@@ -1098,6 +1132,8 @@ const dictionaries: Record<Locale, Dictionary> = {
         subtitle: "Update user plans or roles. Self-demotion is blocked to prevent admin lockout.",
         caption: "Workspace accounts, plans, roles, and quota consumption",
         scrollHint: "Swipe horizontally on narrow screens to view all columns",
+        empty: "No user accounts found.",
+        quotaBarLabel: "Token quota usage",
         colUser: "User",
         colPlan: "Plan",
         colRole: "Role",

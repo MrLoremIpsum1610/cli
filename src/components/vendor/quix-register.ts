@@ -529,13 +529,16 @@ function registerTogglePack(): void {
     private _w: HTMLElement | null = null;
 
     static get observedAttributes(): string[] {
-      return ["type", "color", "labels", "size", "checked", "state"];
+      return ["type", "color", "labels", "size", "checked", "state", "disabled"];
     }
     constructor() {
       super();
       this.attachShadow({ mode: "open" });
-      this.addEventListener("click", () => this.toggle());
+      this.addEventListener("click", () => {
+        if (!this.hasAttribute("disabled")) this.toggle();
+      });
       this.addEventListener("keydown", e => {
+        if (this.hasAttribute("disabled")) return;
         if (e.key === " " || e.key === "Enter") {
           e.preventDefault();
           this.toggle();
@@ -556,7 +559,7 @@ function registerTogglePack(): void {
       live.delete(this);
     }
     attributeChangedCallback(n: string): void {
-      if (!this.isConnected) return;
+      if (!this.isConnected || n === "disabled") return;
       if (n === "checked" || n === "state") {
         this._user = false;
         this._set(this._fixed());
@@ -573,6 +576,7 @@ function registerTogglePack(): void {
       return null;
     }
     toggle(): void {
+      if (this.hasAttribute("disabled")) return;
       this._user = true;
       this._set((this._s + 1) % this.n);
       this.dispatchEvent(new CustomEvent("change", { bubbles: true, composed: true, detail: { checked: this._s > 0, state: this._s } }));

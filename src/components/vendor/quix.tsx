@@ -49,6 +49,9 @@ export interface QuixToggleProps {
   size?: number;
   checked?: boolean;
   paused?: boolean;
+  disabled?: boolean;
+  ariaLabel?: string;
+  ariaBusy?: boolean;
   onChange?: (checked: boolean) => void;
   className?: string;
 }
@@ -108,6 +111,7 @@ declare module "react" {
           checked?: boolean | "true" | "false";
           state?: number;
           paused?: "" | boolean;
+          disabled?: "" | boolean;
           speed?: number;
         }
       >;
@@ -192,6 +196,9 @@ export function QuixToggle({
   size,
   checked,
   paused,
+  disabled,
+  ariaLabel,
+  ariaBusy,
   onChange,
   className,
 }: QuixToggleProps) {
@@ -250,6 +257,10 @@ export function QuixToggle({
       labels={serializeList(labels)}
       size={size}
       paused={paused ? "" : undefined}
+      disabled={disabled ? "" : undefined}
+      aria-label={ariaLabel}
+      aria-disabled={disabled ? "true" : undefined}
+      aria-busy={ariaBusy ? "true" : undefined}
       className={className}
     />
   );

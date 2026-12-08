@@ -7,8 +7,26 @@ import { VolumeProfile } from "@/components/charts/volume-profile";
 import { QuixChart } from "@/components/vendor/quix-charts";
 import type { AdminOverviewMetrics } from "@/lib/admin-metrics";
 import { LocaleProvider } from "@/lib/beui-i18n";
-import type { Dictionary, Locale } from "@/lib/i18n";
+import { splitBidiRuns, type Dictionary, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+
+const ASSET_COLORS: Record<string, string> = {
+  USDT: "#10B981",
+  USDC: "#3B82F6",
+};
+const FALLBACK_ASSET_PALETTE = ["#10B981", "#3B82F6", "#F59E0B", "#8B5CF6"];
+
+function renderBidi(text: string) {
+  return splitBidiRuns(text).map((part, idx) =>
+    part.isLtr ? (
+      <bdi key={idx} dir="ltr" className="inline-block">
+        {part.value}
+      </bdi>
+    ) : (
+      part.value
+    )
+  );
+}
 
 interface AdminChartsProps {
   locale: Locale;
@@ -77,7 +95,7 @@ export function AdminCharts({ locale, copy, overview }: AdminChartsProps) {
         const errPart = `${numberFormatter.format(slot.errors)} ${copy.errUnit}`;
         const latencyPart =
           slot.avgLatencyMs > 0
-            ? ` · ${numberFormatter.format(slot.avgLatencyMs)} ms`
+            ? ` · ${numberFormatter.format(slot.avgLatencyMs)} ${copy.msUnit}`
             : "";
 
         return {
@@ -87,7 +105,7 @@ export function AdminCharts({ locale, copy, overview }: AdminChartsProps) {
           description: `${reqPart} · ${errPart}${latencyPart}`,
         };
       }),
-    [overview.uptimeHistory, locale, numberFormatter, copy.reqUnit, copy.errUnit]
+    [overview.uptimeHistory, locale, numberFormatter, copy.reqUnit, copy.errUnit, copy.msUnit]
   );
 
   const barCategories = useMemo(
@@ -105,7 +123,7 @@ export function AdminCharts({ locale, copy, overview }: AdminChartsProps) {
             {
               id: "tokens",
               name: copy.tokensSeriesName,
-              color: "#10b981",
+              color: "#38BDF8",
               values: overview.dailyVolume.map((point) => point.tokens),
             },
           ]
@@ -113,7 +131,7 @@ export function AdminCharts({ locale, copy, overview }: AdminChartsProps) {
             {
               id: "requests",
               name: copy.requestsSeriesName,
-              color: "#34d399",
+              color: "#8B5CF6",
               values: overview.dailyVolume.map((point) => point.requests),
             },
           ],
@@ -128,7 +146,6 @@ export function AdminCharts({ locale, copy, overview }: AdminChartsProps) {
   const revenueChartData = useMemo(
     () => ({
       title: copy.quixRevenueTitle,
-      subtitle: copy.quixRevenueSubtitle,
       total: `$${numberFormatter.format(overview.summary.confirmedCryptoUsd)}`,
       totalLabel: copy.quixRevenueTotalLabel,
       prefix: "$",
@@ -138,19 +155,18 @@ export function AdminCharts({ locale, copy, overview }: AdminChartsProps) {
       series: [
         {
           label: copy.confirmedLabel,
-          color: "#10b981",
+          color: "#10B981",
           values: overview.revenueSeries.map((point) => point.confirmedUsd),
         },
         {
           label: copy.pendingLabel,
-          color: "#f59e0b",
+          color: "#F59E0B",
           values: overview.revenueSeries.map((point) => point.pendingUsd),
         },
       ],
     }),
     [
       copy.quixRevenueTitle,
-      copy.quixRevenueSubtitle,
       copy.quixRevenueTotalLabel,
       copy.confirmedLabel,
       copy.pendingLabel,
@@ -162,17 +178,16 @@ export function AdminCharts({ locale, copy, overview }: AdminChartsProps) {
   );
 
   const assetPieData = useMemo(() => {
+    if (overview.assetShares.length === 0) return null;
     const totalCryptoUsd =
       overview.summary.confirmedCryptoUsd + overview.summary.pendingCryptoUsd;
-    const assetPalette = ["#10b981", "#34d399", "#a1a1aa"];
-    const slices =
-      overview.assetShares.length > 0
-        ? overview.assetShares.map((item, idx) => ({
-            label: item.asset,
-            value: item.amountUsd,
-            color: assetPalette[idx % assetPalette.length],
-          }))
-        : [{ label: "USDT", value: 1, color: "#27272a" }];
+    const slices = overview.assetShares.map((item, idx) => ({
+      label: item.asset,
+      value: item.amountUsd,
+      color:
+        ASSET_COLORS[item.asset.toUpperCase()] ??
+        FALLBACK_ASSET_PALETTE[idx % FALLBACK_ASSET_PALETTE.length],
+    }));
 
     return {
       title: copy.quixAssetTitle,
@@ -224,7 +239,7 @@ export function AdminCharts({ locale, copy, overview }: AdminChartsProps) {
             </h2>
             <p className="text-sm text-zinc-400">{copy.uptimeSubtitle}</p>
           </div>
-          <div dir="ltr" className="min-w-0 w-full">
+          <div className="min-w-0 w-full">
             <StatusBar
               data={statusData}
               label={copy.uptimeTitle}
@@ -281,7 +296,7 @@ export function AdminCharts({ locale, copy, overview }: AdminChartsProps) {
               </div>
             </div>
 
-            <div dir="ltr" className="min-w-0 w-full">
+            <div className="min-w-0 w-full">
               <BarChart
                 series={barSeries}
                 categories={barCategories}
@@ -299,18 +314,19 @@ export function AdminCharts({ locale, copy, overview }: AdminChartsProps) {
                 {copy.latencyTitle}
               </h2>
               <p className="mt-1 text-sm text-zinc-400">
-                {copy.latencySubtitle}
+                {renderBidi(copy.latencySubtitle)}
               </p>
             </div>
 
-            <div dir="ltr" className="min-w-0 w-full">
+            <div className="min-w-0 w-full">
               <VolumeProfile
                 data={overview.latencyBins}
                 label={copy.latencyTitle}
                 unit={copy.volumeLabels.unit}
-                color="#10b981"
-                pocColor="#34d399"
-                formatPrice={(ms) => `${numberFormatter.format(ms)} ms`}
+                color="#3B82F6"
+                tailColor="#334155"
+                pocColor="#F59E0B"
+                formatPrice={(ms) => `${numberFormatter.format(ms)} ${copy.msUnit}`}
                 formatVolume={(count) => numberFormatter.format(count)}
                 labels={copy.volumeLabels}
               />
@@ -331,11 +347,34 @@ export function AdminCharts({ locale, copy, overview }: AdminChartsProps) {
             <div className="flex min-w-0 justify-center overflow-hidden rounded-xl border border-white/10 bg-[#09090b] p-3">
               <QuixChart
                 type="income-expense"
-                size={280}
+                size={420}
                 paused={prefersReducedMotion}
                 data={revenueChartData}
-                className="max-w-full"
+                className="w-full max-w-[420px]"
               />
+            </div>
+            <div className="sr-only">
+              <table>
+                <caption>{copy.revenueTableCaption}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{copy.periodCol}</th>
+                    <th scope="col">{copy.confirmedLabel}</th>
+                    <th scope="col">{copy.pendingLabel}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {overview.revenueSeries.map((point) => (
+                    <tr key={point.date}>
+                      <th scope="row">
+                        {formatUtcShortDate(locale, `${point.date}T00:00:00Z`)}
+                      </th>
+                      <td>${numberFormatter.format(point.confirmedUsd)}</td>
+                      <td>${numberFormatter.format(point.pendingUsd)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
 
@@ -348,15 +387,47 @@ export function AdminCharts({ locale, copy, overview }: AdminChartsProps) {
                 {copy.assetsCardSubtitle}
               </p>
             </div>
-            <div className="flex min-w-0 justify-center overflow-hidden rounded-xl border border-white/10 bg-[#09090b] p-3">
-              <QuixChart
-                type="market-pie"
-                size={280}
-                paused={prefersReducedMotion}
-                data={assetPieData}
-                className="max-w-full"
-              />
-            </div>
+            {assetPieData ? (
+              <>
+                <div className="flex min-w-0 justify-center overflow-hidden rounded-xl border border-white/10 bg-[#09090b] p-3">
+                  <QuixChart
+                    type="market-pie"
+                    size={420}
+                    paused={prefersReducedMotion}
+                    data={assetPieData}
+                    className="w-full max-w-[420px]"
+                  />
+                </div>
+                <div className="sr-only">
+                  <table>
+                    <caption>{copy.assetsTableCaption}</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{copy.assetCol}</th>
+                        <th scope="col">{copy.amountCol}</th>
+                        <th scope="col">{copy.shareCol}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {overview.assetShares.map((item) => (
+                        <tr key={item.asset}>
+                          <th scope="row">{item.asset}</th>
+                          <td>${numberFormatter.format(item.amountUsd)}</td>
+                          <td>
+                            {numberFormatter.format(item.sharePct)}
+                            {locale === "fa" ? "٪" : "%"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            ) : (
+              <p className="rounded-xl border border-white/10 bg-[#09090b] px-4 py-12 text-center text-sm text-zinc-400">
+                {copy.emptyAssets}
+              </p>
+            )}
           </div>
         </div>
       </section>
