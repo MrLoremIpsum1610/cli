@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import type { Dictionary, Locale } from "@/lib/i18n";
+import { splitBidiRuns, type Dictionary, type Locale } from "@/lib/i18n";
 
 interface FooterProps {
   locale: Locale;
@@ -39,7 +39,7 @@ export function Footer({ locale, dict }: FooterProps) {
           <div className="flex flex-col items-start gap-4 text-start md:col-span-5">
             <Link
               href={`/${locale}`}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-100"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-zinc-100"
             >
               <FooterBrandMark />
               <span>{dict.appName}</span>
@@ -56,16 +56,16 @@ export function Footer({ locale, dict }: FooterProps) {
 
           <nav
             aria-label={dict.footer.productTitle}
-            className="flex flex-col gap-3 text-start md:col-span-3"
+            className="flex flex-col gap-2 text-start md:col-span-3"
           >
             <p className="text-xs font-semibold text-zinc-200">
               {dict.footer.productTitle}
             </p>
-            <ul className="flex flex-col gap-2.5 text-sm text-zinc-400">
+            <ul className="flex flex-col gap-1 text-sm text-zinc-400">
               <li>
                 <Link
                   href={`/${locale}#features`}
-                  className="transition-colors hover:text-zinc-100"
+                  className="inline-flex min-h-11 cursor-pointer items-center py-2 transition-colors hover:text-zinc-100"
                 >
                   {dict.nav.features}
                 </Link>
@@ -73,7 +73,7 @@ export function Footer({ locale, dict }: FooterProps) {
               <li>
                 <Link
                   href={`/${locale}#pricing`}
-                  className="transition-colors hover:text-zinc-100"
+                  className="inline-flex min-h-11 cursor-pointer items-center py-2 transition-colors hover:text-zinc-100"
                 >
                   {dict.nav.pricing}
                 </Link>
@@ -81,7 +81,7 @@ export function Footer({ locale, dict }: FooterProps) {
               <li>
                 <Link
                   href={`/${locale}/dashboard`}
-                  className="transition-colors hover:text-zinc-100"
+                  className="inline-flex min-h-11 cursor-pointer items-center py-2 transition-colors hover:text-zinc-100"
                 >
                   {dict.nav.dashboard}
                 </Link>
@@ -91,16 +91,16 @@ export function Footer({ locale, dict }: FooterProps) {
 
           <nav
             aria-label={dict.footer.resourcesTitle}
-            className="flex flex-col gap-3 text-start md:col-span-4"
+            className="flex flex-col gap-2 text-start md:col-span-4"
           >
             <p className="text-xs font-semibold text-zinc-200">
               {dict.footer.resourcesTitle}
             </p>
-            <ul className="flex flex-col gap-2.5 text-sm text-zinc-400">
+            <ul className="flex flex-col gap-1 text-sm text-zinc-400">
               <li>
                 <Link
                   href={`/${locale}/blog`}
-                  className="transition-colors hover:text-zinc-100"
+                  className="inline-flex min-h-11 cursor-pointer items-center py-2 transition-colors hover:text-zinc-100"
                 >
                   {dict.nav.blog}
                 </Link>
@@ -108,7 +108,7 @@ export function Footer({ locale, dict }: FooterProps) {
               <li>
                 <Link
                   href={`/${locale}/login`}
-                  className="transition-colors hover:text-zinc-100"
+                  className="inline-flex min-h-11 cursor-pointer items-center py-2 transition-colors hover:text-zinc-100"
                 >
                   {dict.nav.login}
                 </Link>
@@ -116,7 +116,7 @@ export function Footer({ locale, dict }: FooterProps) {
               <li>
                 <Link
                   href={`/${locale}/register`}
-                  className="transition-colors hover:text-zinc-100"
+                  className="inline-flex min-h-11 cursor-pointer items-center py-2 transition-colors hover:text-zinc-100"
                 >
                   {dict.nav.getStarted}
                 </Link>
@@ -127,7 +127,17 @@ export function Footer({ locale, dict }: FooterProps) {
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-zinc-400">
           <p>{dict.footer.copyright}</p>
-          <p>{dict.footer.settlementNote}</p>
+          <p>
+            {splitBidiRuns(dict.footer.settlementNote).map((part, idx) =>
+              part.isLtr ? (
+                <bdi key={idx} dir="ltr" className="inline-block tabular-nums">
+                  {part.value}
+                </bdi>
+              ) : (
+                part.value
+              )
+            )}
+          </p>
         </div>
       </div>
     </footer>

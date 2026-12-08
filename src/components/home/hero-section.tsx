@@ -1,7 +1,11 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { HeroGlassCard } from "@/components/home/hero-glass-card";
-import type { Dictionary, Direction, Locale } from "@/lib/i18n";
+import {
+  splitBidiRuns,
+  type Dictionary,
+  type Direction,
+  type Locale,
+} from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 interface HeroSectionProps {
@@ -10,10 +14,28 @@ interface HeroSectionProps {
   dict: Dictionary;
 }
 
+function BidiText({ text }: { text: string }) {
+  return (
+    <>
+      {splitBidiRuns(text).map((part, idx) =>
+        part.isLtr ? (
+          <bdi key={idx} dir="ltr" className="inline-block tabular-nums">
+            {part.value}
+          </bdi>
+        ) : (
+          part.value
+        )
+      )}
+    </>
+  );
+}
+
 function TetherMark() {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
       viewBox="0 0 339.43 295.27"
       aria-hidden="true"
       className="size-4 shrink-0"
@@ -35,6 +57,8 @@ function TetherMark() {
 function UsdcMark() {
   return (
     <svg
+      width="16"
+      height="16"
       viewBox="0 0 96 96"
       fill="none"
       aria-hidden="true"
@@ -60,32 +84,11 @@ function UsdcMark() {
   );
 }
 
-function EthereumMark() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-      className="size-4 shrink-0"
-    >
-      <g fill="none" fillRule="evenodd">
-        <circle cx="16" cy="16" r="16" fill="#627EEA" />
-        <g fill="#FFF" fillRule="nonzero">
-          <path fillOpacity=".602" d="M16.498 4v8.87l7.497 3.35z" />
-          <path d="M16.498 4L9 16.22l7.498-3.35z" />
-          <path fillOpacity=".602" d="M16.498 21.968v6.027L24 17.616z" />
-          <path d="M16.498 27.995v-6.028L9 17.616z" />
-          <path fillOpacity=".2" d="M16.498 20.573l7.497-4.353-7.497-3.348z" />
-          <path fillOpacity=".602" d="M9 16.22l7.498 4.353v-7.701z" />
-        </g>
-      </g>
-    </svg>
-  );
-}
-
 function GithubMark() {
   return (
     <svg
+      width="16"
+      height="16"
       viewBox="0 0 1024 1024"
       fill="none"
       aria-hidden="true"
@@ -105,55 +108,38 @@ function GithubMark() {
 export function HeroSection({ locale, dir, dict }: HeroSectionProps) {
   return (
     <section className="relative overflow-hidden border-b border-white/10">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            "radial-gradient(ellipse 75% 55% at 50% -12%, rgba(16, 185, 129, 0.14), rgba(255, 255, 255, 0.03) 45%, transparent 75%)",
-        }}
-      />
-
-      <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 ps-4 pe-4 py-16 sm:ps-6 sm:pe-6 sm:py-20 lg:grid-cols-12 lg:gap-10 lg:py-24">
-        <div className="flex flex-col items-start text-start lg:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#121215] ps-3 pe-3.5 py-1.5 text-xs font-medium text-zinc-300">
-            <span
-              className="size-1.5 shrink-0 rounded-full bg-emerald-400"
-              aria-hidden="true"
-            />
-            <span>{dict.hero.badge}</span>
-          </div>
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 ps-4 pe-4 py-14 sm:ps-6 sm:pe-6 sm:py-20 lg:grid-cols-12 lg:gap-10 lg:py-24">
+        <div className="flex min-w-0 flex-col items-start text-start lg:col-span-7">
+          <p className="text-xs font-medium text-emerald-400">
+            <BidiText text={dict.hero.badge} />
+          </p>
 
           <h1
             className={cn(
-              "mt-6 max-w-[20ch] text-3xl font-semibold text-balance text-zinc-50 sm:text-5xl lg:text-[3.25rem]",
+              "mt-3 max-w-[26ch] text-3xl font-semibold text-balance text-zinc-50 sm:max-w-[24ch] sm:text-5xl lg:text-[3.125rem]",
               locale === "fa"
                 ? "leading-[1.28]"
-                : "leading-[1.08] tracking-tight"
+                : "leading-[1.1] tracking-tight"
             )}
           >
-            {dict.hero.headline}
+            <BidiText text={dict.hero.headline} />
           </h1>
 
           <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-pretty text-zinc-400 sm:text-lg">
-            {dict.hero.subtitle}
+            <BidiText text={dict.hero.subtitle} />
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href={`/${locale}/register`}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-zinc-100 ps-5 pe-5 py-2.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-zinc-100 ps-5 pe-5 py-2.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
             >
-              <span>{dict.hero.primaryCta}</span>
-              <ArrowRight
-                className="size-4 shrink-0 rtl:rotate-180"
-                aria-hidden="true"
-              />
+              {dict.hero.primaryCta}
             </Link>
 
             <Link
               href={`/${locale}#pricing`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/15 bg-[#121215] ps-5 pe-5 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-900 hover:text-white"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-[#121215] ps-5 pe-5 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-900 hover:text-white"
             >
               {dict.hero.secondaryCta}
             </Link>
@@ -166,25 +152,27 @@ export function HeroSection({ locale, dir, dict }: HeroSectionProps) {
             <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-zinc-300">
               <span className="inline-flex items-center gap-2">
                 <TetherMark />
-                <span lang="en">USDT</span>
+                <span lang="en" dir="ltr">
+                  USDT
+                </span>
               </span>
               <span className="inline-flex items-center gap-2">
                 <UsdcMark />
-                <span lang="en">USDC</span>
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <EthereumMark />
-                <span lang="en">Ethereum</span>
+                <span lang="en" dir="ltr">
+                  USDC
+                </span>
               </span>
               <span className="inline-flex items-center gap-2">
                 <GithubMark />
-                <span lang="en">GitHub</span>
+                <span lang="en" dir="ltr">
+                  GitHub
+                </span>
               </span>
             </div>
           </div>
         </div>
 
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <HeroGlassCard dir={dir} copy={dict.hero.glass} />
         </div>
       </div>

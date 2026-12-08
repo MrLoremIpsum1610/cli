@@ -1,11 +1,26 @@
-import { ShieldCheck } from "lucide-react";
 import { QuixProgress } from "@/components/vendor/quix";
-import type { Dictionary, Direction } from "@/lib/i18n";
+import { splitBidiRuns, type Dictionary, type Direction } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 interface FeaturesBentoProps {
   dir: Direction;
   dict: Dictionary;
+}
+
+function BidiText({ text }: { text: string }) {
+  return (
+    <>
+      {splitBidiRuns(text).map((part, idx) =>
+        part.isLtr ? (
+          <bdi key={idx} dir="ltr" className="inline-block tabular-nums">
+            {part.value}
+          </bdi>
+        ) : (
+          part.value
+        )
+      )}
+    </>
+  );
 }
 
 export function FeaturesBento({ dir, dict }: FeaturesBentoProps) {
@@ -27,14 +42,7 @@ export function FeaturesBento({ dir, dict }: FeaturesBentoProps) {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Card 1: 7 cols — Live AI/Crypto Workflow using QuixProgress */}
-          <article
-            className="@container flex flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#121215] p-6 lg:col-span-7"
-            style={{
-              backgroundImage:
-                "radial-gradient(120% 90% at 70% -10%, rgba(255, 255, 255, 0.04), transparent 60%)",
-            }}
-          >
+          <article className="@container flex min-w-0 flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#121215] p-4 sm:p-6 lg:col-span-7">
             <div className="text-start">
               <h3 className="text-lg font-semibold text-zinc-50">
                 {features.workflow.title}
@@ -44,8 +52,8 @@ export function FeaturesBento({ dir, dict }: FeaturesBentoProps) {
               </p>
             </div>
 
-            <div className="flex flex-col gap-4 rounded-xl border border-white/10 bg-[#18181c] p-4">
-              <div className="w-full overflow-x-auto">
+            <div className="flex min-w-0 flex-col gap-4 rounded-xl border border-white/10 bg-[#18181c] p-3.5 sm:p-4">
+              <div className="w-full min-w-0 overflow-x-auto">
                 <QuixProgress
                   type="step-segments"
                   dir={dir}
@@ -56,36 +64,29 @@ export function FeaturesBento({ dir, dict }: FeaturesBentoProps) {
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs">
                 <span className="font-medium text-emerald-400">
                   {features.workflow.activeStage}
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
                   <code
                     dir="ltr"
-                    className="rounded bg-white/5 ps-2 pe-2 py-0.5 font-mono text-[11px] text-zinc-300"
+                    className="max-w-full whitespace-normal break-words rounded bg-white/5 ps-2 pe-2 py-0.5 font-mono text-[11px] text-zinc-300"
                   >
                     {features.workflow.traceLine}
                   </code>
-                  <span
+                  <bdi
                     dir="ltr"
-                    className="rounded-full border border-emerald-500/30 bg-emerald-500/10 ps-2 pe-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-emerald-300"
+                    className="inline-block shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 ps-2 pe-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-emerald-300"
                   >
                     {features.workflow.traceBadge}
-                  </span>
+                  </bdi>
                 </div>
               </div>
             </div>
           </article>
 
-          {/* Card 2: 5 cols — Uptime Stat & Regional Latency Bars */}
-          <article
-            className="@container flex flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#121215] p-6 lg:col-span-5"
-            style={{
-              backgroundImage:
-                "radial-gradient(120% 90% at 70% -10%, rgba(255, 255, 255, 0.04), transparent 60%)",
-            }}
-          >
+          <article className="@container flex min-w-0 flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#121215] p-4 sm:p-6 lg:col-span-5">
             <div className="text-start">
               <h3 className="text-lg font-semibold text-zinc-50">
                 {features.latency.title}
@@ -95,12 +96,9 @@ export function FeaturesBento({ dir, dict }: FeaturesBentoProps) {
               </p>
             </div>
 
-            <div className="flex flex-col gap-4 rounded-xl border border-white/10 bg-[#18181c] p-4">
+            <div className="flex min-w-0 flex-col gap-4 rounded-xl border border-white/10 bg-[#18181c] p-3.5 sm:p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-3">
-                <span
-                  dir="ltr"
-                  className="whitespace-nowrap text-3xl font-semibold tracking-tight tabular-nums text-zinc-50 sm:text-4xl"
-                >
+                <span className="whitespace-nowrap text-2xl font-semibold tracking-tight tabular-nums text-zinc-50 sm:text-3xl">
                   {features.latency.statValue}
                 </span>
                 <span className="text-xs text-zinc-400">
@@ -115,12 +113,12 @@ export function FeaturesBento({ dir, dict }: FeaturesBentoProps) {
                       <span dir="ltr" className="font-mono text-zinc-300">
                         {region.name}
                       </span>
-                      <span
+                      <bdi
                         dir="ltr"
-                        className="font-mono font-medium tabular-nums text-zinc-400"
+                        className="inline-block font-mono font-medium tabular-nums text-zinc-400"
                       >
                         {region.ms}
-                      </span>
+                      </bdi>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                       <div
@@ -134,21 +132,11 @@ export function FeaturesBento({ dir, dict }: FeaturesBentoProps) {
             </div>
           </article>
 
-          {/* Card 3: 5 cols — Role-Based Access Control Matrix */}
-          <article
-            className="@container flex flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#121215] p-6 lg:col-span-5"
-            style={{
-              backgroundImage:
-                "radial-gradient(120% 90% at 70% -10%, rgba(255, 255, 255, 0.04), transparent 60%)",
-            }}
-          >
+          <article className="@container flex min-w-0 flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#121215] p-4 sm:p-6 lg:col-span-5">
             <div className="text-start">
-              <div className="inline-flex items-center gap-2 text-zinc-300">
-                <ShieldCheck className="size-4 text-emerald-400" aria-hidden="true" />
-                <h3 className="text-lg font-semibold text-zinc-50">
-                  {features.rbac.title}
-                </h3>
-              </div>
+              <h3 className="text-lg font-semibold text-zinc-50">
+                {features.rbac.title}
+              </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
                 {features.rbac.description}
               </p>
@@ -158,20 +146,23 @@ export function FeaturesBento({ dir, dict }: FeaturesBentoProps) {
               {features.rbac.roles.map((item, idx) => (
                 <div
                   key={item.role}
-                  className="flex items-center justify-between gap-3 ps-4 pe-4 py-3 text-start"
+                  className="flex min-w-0 items-center justify-between gap-3 ps-4 pe-4 py-3 text-start"
                 >
                   <div className="min-w-0">
-                    <p dir="ltr" className="w-fit font-mono text-xs font-semibold text-zinc-100">
+                    <p
+                      dir="ltr"
+                      className="font-mono text-xs font-semibold text-zinc-100"
+                    >
                       {item.role}
                     </p>
                     <p className="mt-0.5 truncate text-xs text-zinc-400">
-                      {item.scope}
+                      <BidiText text={item.scope} />
                     </p>
                   </div>
-                  <span
+                  <bdi
                     dir="ltr"
                     className={cn(
-                      "shrink-0 rounded-full ps-2.5 pe-2.5 py-0.5 font-mono text-[11px] font-medium",
+                      "inline-block shrink-0 rounded-full ps-2.5 pe-2.5 py-0.5 font-mono text-[11px] font-medium",
                       idx === 0
                         ? "bg-zinc-100 text-zinc-950"
                         : idx === 1
@@ -180,75 +171,80 @@ export function FeaturesBento({ dir, dict }: FeaturesBentoProps) {
                     )}
                   >
                     {item.badge}
-                  </span>
+                  </bdi>
                 </div>
               ))}
             </div>
           </article>
 
-          {/* Card 4: 7 cols — Bilingual RTL/LTR Diff + Instant USDT/USDC Checkout */}
-          <article
-            className="@container flex flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#121215] p-6 lg:col-span-7"
-            style={{
-              backgroundImage:
-                "radial-gradient(120% 90% at 70% -10%, rgba(255, 255, 255, 0.04), transparent 60%)",
-            }}
-          >
+          <article className="@container flex min-w-0 flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#121215] p-4 sm:p-6 lg:col-span-7">
             <div className="text-start">
               <h3 className="text-lg font-semibold text-zinc-50">
                 {features.checkout.title}
               </h3>
               <p className="mt-1.5 max-w-[56ch] text-sm leading-relaxed text-zinc-400">
-                {features.checkout.description}
+                <BidiText text={features.checkout.description} />
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 @md:grid-cols-2">
-              <div className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-[#18181c] p-4 text-start">
+            <div className="grid min-w-0 grid-cols-1 gap-3 @md:grid-cols-2">
+              <div className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-white/10 bg-[#18181c] p-3.5 sm:p-4 text-start">
                 <span className="text-xs font-medium text-zinc-400">
                   {features.checkout.diffTitle}
                 </span>
-                <div className="flex flex-col gap-2">
-                  <div
-                    dir="ltr"
-                    className="rounded-lg border border-white/10 border-s-2 border-s-zinc-500 bg-white/5 ps-3 pe-3 py-2 font-mono text-xs text-zinc-300"
-                  >
-                    {features.checkout.ltrLabel}
+                <div className="flex min-w-0 flex-col gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/5 ps-3 pe-3 py-2 text-xs text-zinc-300">
+                    <span>{features.checkout.ltrName}</span>
+                    <code
+                      dir="ltr"
+                      className="inline-block font-mono text-[11px] text-zinc-200"
+                    >
+                      {features.checkout.ltrCode}
+                    </code>
                   </div>
-                  <div
-                    dir="ltr"
-                    className="rounded-lg border border-emerald-500/25 border-s-2 border-s-emerald-400 bg-emerald-500/10 ps-3 pe-3 py-2 font-mono text-xs text-emerald-200"
-                  >
-                    {features.checkout.rtlLabel}
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 ps-3 pe-3 py-2 text-xs text-emerald-200">
+                    <span>{features.checkout.rtlName}</span>
+                    <code
+                      dir="ltr"
+                      className="inline-block font-mono text-[11px] text-emerald-200"
+                    >
+                      {features.checkout.rtlCode}
+                    </code>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-[#18181c] p-4 text-start">
-                <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-white/10 bg-[#18181c] p-3.5 sm:p-4 text-start">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-medium text-zinc-300">
-                    {features.checkout.invoiceTitle}
+                    <BidiText text={features.checkout.invoiceTitle} />
                   </span>
-                  <span dir="ltr" className="font-mono text-xs text-zinc-400">
+                  <bdi
+                    dir="ltr"
+                    className="inline-block font-mono text-xs text-zinc-400"
+                  >
                     {features.checkout.invoiceId}
-                  </span>
+                  </bdi>
                 </div>
 
-                <div className="flex items-baseline justify-between gap-2">
-                  <span
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <bdi
                     dir="ltr"
-                    className="text-xl font-semibold tabular-nums text-zinc-50"
+                    className="inline-block text-xl font-semibold tabular-nums text-zinc-50"
                   >
                     {features.checkout.amount}
-                  </span>
-                  <span dir="ltr" className="font-mono text-[11px] text-zinc-400">
+                  </bdi>
+                  <bdi
+                    dir="ltr"
+                    className="inline-block font-mono text-[11px] text-zinc-400"
+                  >
                     {features.checkout.network}
-                  </span>
+                  </bdi>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-xs">
                   <span className="text-zinc-400 tabular-nums">
-                    {features.checkout.confirmations}
+                    <BidiText text={features.checkout.confirmations} />
                   </span>
                   <span className="rounded-full bg-emerald-500/15 ps-2.5 pe-2.5 py-0.5 font-medium text-emerald-300">
                     {features.checkout.status}

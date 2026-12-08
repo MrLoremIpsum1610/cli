@@ -183,3 +183,120 @@ Do NOT install all packages upfront. Install ONLY the packages explicitly listed
 
 ### Verification
 - Run `npm run typecheck` AND `npm run build`. Both must PASS.
+
+
+---
+
+## TASK 2.1: Database Layer — Prisma SQLite Schema, Client Singleton & Seed
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** NONE (pure backend/database task)
+> - **DISABLED SKILLS:** ALL custom skills (`stageshow`, `modern-web-guidance`, `antislop*`)
+> - **SKILL TRANSITION:** Entering Phase 2 (Backend & Auth). Do NOT load UI or copywriting skills.
+
+### Allowed Scope
+- CREATE: `prisma/schema.prisma`, `prisma.config.ts` (ONLY if installed Prisma version requires it), `prisma/seed.mjs`, `src/lib/db.ts`
+- EDIT: `.env` (ensure `DATABASE_URL="file:./dev.db"` and `JWT_SECRET` exist locally; NEVER commit `.env`), `.env.example` (if missing keys)
+
+### Exact Instructions
+1. **Inspect Installed Prisma Version FIRST:** Read `node_modules/prisma/package.json` and `node_modules/@prisma/client/package.json` before writing config so `prisma/schema.prisma` matches the exact installed major version (no legacy syntax or unrequested packages).
+2. **Define Minimal Phase 2 Schema (`prisma/schema.prisma`):**
+   - SQLite datasource (`url = env("DATABASE_URL")` or version-appropriate config).
+   - Model `User`:
+     * `id` (`String @id @default(cuid())`)
+     * `email` (`String @unique`)
+     * `name` (`String`)
+     * `passwordHash` (`String`)
+     * `role` (`String @default("USER")`) — values: `"USER"` | `"ADMIN"`
+     * `plan` (`String @default("STARTER")`) — values: `"STARTER"` | `"PRO"` | `"ENTERPRISE"`
+     * `tokenQuota` (`Int @default(100000)`)
+     * `tokensUsed` (`Int @default(0)`)
+     * `createdAt` (`DateTime @default(now())`)
+     * `updatedAt` (`DateTime @updatedAt`)
+3. **Create Singleton Client (`src/lib/db.ts`):** Export a hot-reload-safe PrismaClient singleton using `globalThis` (Next.js dev best practice).
+4. **Create Pure ESM Seed (`prisma/seed.mjs`):**
+   - Plain Node.js ESM (do NOT require `tsx` or `ts-node`). Uses `bcryptjs` + `@prisma/client`.
+   - Upserts 2 deterministic dev accounts:
+     * Admin: `admin@nexusai.dev` / `Admin1234!` (`role: "ADMIN"`, `plan: "ENTERPRISE"`, `tokenQuota: 50000000`, `tokensUsed: 12450000`)
+     * User: `user@nexusai.dev` / `User1234!` (`role: "USER"`, `plan: "PRO"`, `tokenQuota: 5000000`, `tokensUsed: 1840000`)
+5. **Initialize Local SQLite DB:** Run `npx prisma generate`, `npx prisma db push`, and `node prisma/seed.mjs` to prove the local database is live and seeded.
+
+### Hard Rules
+- NEVER run `npm install`.
+- Do NOT touch any UI components or `src/components/vendor/**`.
+- Do NOT build Auth API routes or Login UI yet (those are TASK 2.2 and TASK 2.3).
+
+### Verification
+- Run `node prisma/seed.mjs`, `npm run typecheck`, AND `npm run build`. All must PASS.
+
+---
+
+## TASK 2.2: Auth Engine — Password Hashing, JWT Cookie Session, API Routes & RBAC Proxy
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** NONE (pure backend/security task)
+> - **DISABLED SKILLS:** ALL custom skills
+
+### Allowed Scope
+- CREATE: `src/lib/auth.ts`, `src/lib/validators/auth.ts`, `src/app/api/auth/register/route.ts`, `src/app/api/auth/login/route.ts`, `src/app/api/auth/logout/route.ts`, `src/app/api/auth/me/route.ts`
+- EDIT: `src/proxy.ts` (add edge-compatible JWT verification & RBAC route protection)
+
+### Exact Instructions
+1. **`src/lib/validators/auth.ts`:** Strict `zod` schemas for `registerSchema` (`name`, `email`, `password` min 8 chars) and `loginSchema` (`email`, `password`).
+2. **`src/lib/auth.ts`:**
+   - Password hashing & timing-safe comparison via `bcryptjs` (cost factor 12).
+   - Stateless JWT signing & verification via `jose` (`HS256`, 7-day expiry, payload: `sub`, `email`, `role`, `name`) reading `JWT_SECRET` with a clear dev fallback warning if unset.
+   - Cookie helpers setting `nexus_session` with `httpOnly: true`, `sameSite: "lax"`, `secure: process.env.NODE_ENV === "production"`, `path: "/"`.
+   - `getCurrentUser()` helper for Server Components / API routes that verifies the cookie and fetches safe user fields (NEVER select or return `passwordHash`).
+3. **API Routes:**
+   - `POST /api/auth/register`: validates body, normalizes email lowercase, checks duplicate email, hashes password, creates `User` (`role: "USER"` hardcoded — NEVER accept `role` from request body), sets session cookie, returns `201` with safe user JSON.
+   - `POST /api/auth/login`: validates body, verifies password, returns generic `401` ("Invalid credentials") on either missing user or wrong password (no user enumeration), sets session cookie.
+   - `POST /api/auth/logout`: clears `nexus_session` cookie.
+   - `GET /api/auth/me`: returns `{ user }` or `401`.
+4. **RBAC Protection in `src/proxy.ts`:**
+   - Preserve existing locale redirect logic intact.
+   - Verify `nexus_session` with `jose` (`jwtVerify`, Edge/Proxy compatible):
+     * Unauthenticated access to `/${locale}/dashboard(.*)` or `/${locale}/admin(.*)` -> redirect to `/${locale}/login`.
+     * Authenticated `USER` accessing `/${locale}/admin(.*)` -> redirect to `/${locale}/dashboard`.
+     * Authenticated user accessing `/${locale}/login` or `/${locale}/register` -> redirect to `/${locale}/dashboard` (or `/${locale}/admin` if `ADMIN`).
+
+### Hard Rules
+- NEVER run `npm install`.
+- NEVER expose `passwordHash` in any API response or JWT payload.
+- NEVER trust `role` from client input during registration.
+
+### Verification
+- Run `npm run typecheck` AND `npm run build`. Both must PASS.
+
+---
+
+## TASK 2.3: Bilingual Auth UI — `/login`, `/register` & Live Navbar Auth State
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md` (Mode 1: DURING), `~/.agents/skills/modern-web-guidance`, `.agents/skills/stageshow/references/craft.md`
+> - **DISABLED SKILLS:** `antislop-copywriting`, `antislop-pixel`, global `stageshow`
+> - **SKILL TRANSITION:** Entering Phase 2 UI. Keep `antislop-ui` (Mode 1) and `modern-web-guidance` active from line 1.
+
+### Allowed Scope
+- CREATE: `src/components/auth/auth-shell.tsx`, `src/components/auth/login-form.tsx`, `src/components/auth/register-form.tsx`, `src/app/[locale]/login/page.tsx`, `src/app/[locale]/register/page.tsx`
+- EDIT: `src/lib/i18n.ts` (add natural Persian & English auth labels/errors), `src/components/layout/navbar.tsx`, `src/app/[locale]/layout.tsx` (pass current session user safely to Navbar)
+
+### Exact Instructions
+1. Build `auth-shell.tsx`: clean, distraction-free dark surface (`#121215`, `border-white/10`), crisp typography, zero decorative gradients or pulsing dots, fully responsive at `375px` with `min-h-11` inputs and buttons.
+2. Build `login-form.tsx` and `register-form.tsx` (`'use client'`):
+   - Use `react-hook-form` + `@hookform/resolvers/zod` bound to `src/lib/validators/auth.ts`.
+   - On submit, call `/api/auth/login` or `/api/auth/register`, show compact `<QuixLoader type="dot-sparkle" size={20} />` from `@/components/vendor/quix` while submitting, display localized errors via inline field messages + `sonner` toast, and redirect via `router.push` + `router.refresh()` to `/${locale}/dashboard` (or `/${locale}/admin` for `ADMIN`).
+   - Add a subtle, clearly labeled "Dev Demo Accounts" helper box ONLY in `process.env.NODE_ENV !== "production"` (or subtle hint) showing the seeded credentials? Skip hardcoded passwords in client bundle — just keep the form clean and real.
+   - Ensure email and password inputs use `dir="ltr"` with logical padding so typing English emails in `/fa` never scrambles.
+3. Update `src/app/[locale]/layout.tsx` and `src/components/layout/navbar.tsx`:
+   - Read current user server-side via `getCurrentUser()` and pass a minimal safe `user` prop (`name`, `role`) to `Navbar`.
+   - When logged in: replace Login / Create Account buttons with a clean link to Dashboard (and Admin link if `role === "ADMIN"`) plus a Logout button calling `POST /api/auth/logout`.
+   - Note: Because `layout.tsx` reads cookies, verify static/dynamic rendering compiles cleanly with `npm run build`.
+
+### Hard Rules
+- NEVER run `npm install`.
+- NEVER read or edit `src/components/vendor/**` (check `VENDOR_INDEX.md` only).
+- Write natural, idiomatic Persian (zero literal translations).
+
+### Verification
+- Run `npm run typecheck` AND `npm run build`. Both must PASS.

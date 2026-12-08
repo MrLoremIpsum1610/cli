@@ -19,6 +19,7 @@ export interface Dictionary {
     mobileAriaLabel: string;
     openMenu: string;
     closeMenu: string;
+    menuLabel: string;
     features: string;
     pricing: string;
     blog: string;
@@ -37,6 +38,7 @@ export interface Dictionary {
       windowTitle: string;
       engineStatus: string;
       latencyLabel: string;
+      latencyMetric: string;
       latencyValue: string;
       throughputLabel: string;
       throughputValue: string;
@@ -45,16 +47,16 @@ export interface Dictionary {
         audit: {
           label: string;
           promptLabel: string;
-          prompt: string;
+          promptParts: readonly { text: string; dir?: "ltr"; mono?: boolean }[];
           status: string;
-          meta: string;
+          metaParts: readonly { text: string; dir?: "ltr"; mono?: boolean }[];
         };
         pipeline: {
           label: string;
           promptLabel: string;
-          prompt: string;
+          promptParts: readonly { text: string; dir?: "ltr"; mono?: boolean }[];
           status: string;
-          meta: string;
+          metaParts: readonly { text: string; dir?: "ltr"; mono?: boolean }[];
         };
       };
     };
@@ -87,8 +89,10 @@ export interface Dictionary {
       title: string;
       description: string;
       diffTitle: string;
-      rtlLabel: string;
-      ltrLabel: string;
+      rtlName: string;
+      rtlCode: string;
+      ltrName: string;
+      ltrCode: string;
       invoiceTitle: string;
       invoiceId: string;
       amount: string;
@@ -115,6 +119,7 @@ export interface Dictionary {
       description: string;
       monthlyPrice: string;
       annualPrice: string;
+      isFree?: boolean;
       highlighted?: boolean;
       features: readonly string[];
     }[];
@@ -131,7 +136,7 @@ export interface Dictionary {
 const dictionaries: Record<Locale, Dictionary> = {
   fa: {
     appName: "نکسوس ای‌آی",
-    statusSubtitle: "هسته دوزبانه راست‌به‌چپ و رابط کاربری تاریک فعال است.",
+    statusSubtitle: "پلتفرم دوزبانه اجرای مدل‌های هوش مصنوعی با تسویه رمزارزی USDT و USDC.",
     switcher: {
       label: "انتخاب زبان",
       fa: "فارسی",
@@ -142,66 +147,85 @@ const dictionaries: Record<Locale, Dictionary> = {
       mobileAriaLabel: "منوی موبایل",
       openMenu: "باز کردن منو",
       closeMenu: "بستن منو",
+      menuLabel: "منو",
       features: "امکانات",
       pricing: "تعرفه",
       blog: "بلاگ",
       dashboard: "داشبورد",
       login: "ورود",
-      getStarted: "شروع رایگان",
+      getStarted: "ایجاد حساب",
     },
     hero: {
-      badge: "موتور نسخه ۲.۴ · تسویه رمزارز و استقرار لبه",
-      headline: "زیرساخت استنتاج هوشمند با تأخیر واقعی زیر ۵۰ میلی‌ثانیه",
+      badge: "پلتفرم دوزبانه API و تسویه رمزارز",
+      headline: "اجرای مدل‌های هوش مصنوعی با تسویه آنی رمزارز",
       subtitle:
-        "تحلیل کد و پایپ‌لاین‌های مدل زبانی را در یک فضای کاری دوزبانه اجرا کنید، توان خروجی توکن را لحظه‌ای ببینید و صورتحساب را آنی با USDT یا USDC تسویه کنید.",
+        "بررسی کد و پایپ‌لاین‌های مدل زبانی را در یک پنل دوزبانه اجرا کنید، مصرف توکن را لحظه‌ای ببینید و صورتحساب را با USDT یا USDC بپردازید.",
       primaryCta: "ساخت فضای کاری",
-      secondaryCta: "مشاهده تعرفه و امکانات",
-      trustLabel: "تسویه آنی رمزارز و اکوسیستم توسعه",
+      secondaryCta: "مشاهده تعرفه‌ها",
+      trustLabel: "شبکه‌های پرداخت و اکوسیستم توسعه",
       glass: {
-        windowTitle: "پیش‌نمایش محیط اجرایی",
-        engineStatus: "هسته فعال",
-        latencyLabel: "تأخیر P95",
+        windowTitle: "پیش‌نمایش نمونه محیط اجرا",
+        engineStatus: "محیط آزمایشی فعال",
+        latencyLabel: "تأخیر نمونه",
+        latencyMetric: "P95",
         latencyValue: "42ms",
-        throughputLabel: "توان خروجی",
+        throughputLabel: "توان پردازش نمونه",
         throughputValue: "1,420 tok/s",
         throughputPercent: 78,
         tabs: {
           audit: {
-            label: "تحلیل کد",
-            promptLabel: "هدف",
-            prompt: "بررسی امضای وب‌هوک POST /api/webhooks/crypto با HMAC-SHA256",
-            status: "۰ آسیب‌پذیری بحرانی · تطبیق امن تایید شد",
-            meta: "842 توکن · 12.4ms اعتبارسنجی",
+            label: "بررسی کد",
+            promptLabel: "درخواست نمونه",
+            promptParts: [
+              { text: "بررسی امضای وب‌هوک " },
+              { text: "POST /api/webhooks/crypto", dir: "ltr", mono: true },
+              { text: " با الگوریتم " },
+              { text: "HMAC-SHA256", dir: "ltr", mono: true },
+            ],
+            status: "۰ آسیب‌پذیری بحرانی · بررسی امن امضا تایید شد",
+            metaParts: [
+              { text: "842", dir: "ltr", mono: true },
+              { text: " توکن · زمان تایید " },
+              { text: "12.4ms", dir: "ltr", mono: true },
+            ],
           },
           pipeline: {
-            label: "پایپ‌لاین API",
-            promptLabel: "مسیر",
-            prompt: "fa-IR جریان استریم -> مسیریاب لبه -> دفترکل آنی USDT",
-            status: "99.98% پایداری · بدون انباشت صف",
-            meta: "1,420 tok/s · تراز دقیق نودها",
+            label: "مسیر API",
+            promptLabel: "جریان نمونه",
+            promptParts: [
+              { text: "پردازش استریم " },
+              { text: "fa-IR", dir: "ltr", mono: true },
+              { text: " روی سرورهای منطقه‌ای و ثبت در کیف‌پول " },
+              { text: "USDT", dir: "ltr", mono: true },
+            ],
+            status: "شبیه‌سازی پایداری · بدون صف انتظار",
+            metaParts: [
+              { text: "1,420 tok/s", dir: "ltr", mono: true },
+              { text: " · توزیع متوازن سرورها" },
+            ],
           },
         },
       },
     },
     features: {
-      eyebrow: "معماری هسته",
-      title: "ساخته‌شده برای استنتاج سریع و تسویه بدون مرز",
+      eyebrow: "ساختار پلتفرم",
+      title: "مسیریابی سریع درخواست‌ها و تسویه مستقیم رمزارزی",
       subtitle:
-        "چهار لایه کلیدی پلتفرم از مسیریابی دوزبانه تا دفترکل آنی رمزارز در یک زیرساخت یکپارچه.",
+        "چهار بخش اصلی از اجرای پایپ‌لاین‌های دوزبانه تا مدیریت دسترسی تیم و پرداخت با استیبل‌کوین در یک پنل متمرکز.",
       workflow: {
-        title: "خط لوله استنتاج و تسویه آنی",
+        title: "چرخه اجرای درخواست تا تسویه",
         description:
-          "هر درخواست پس از مسیریابی به نزدیک‌ترین نود، خروجی را امضا کرده و مصرف توکن را آنی ثبت می‌کند.",
+          "هر درخواست به نزدیک‌ترین سرور ارسال می‌شود، امضای خروجی بررسی شده و مصرف توکن آنی ثبت می‌گردد.",
         steps: ["درخواست", "مسیریابی", "تایید", "تسویه"],
-        activeStage: "مرحله ۳ از ۴ · اعتبارسنجی رمزنگاری",
+        activeStage: "مرحله ۳ از ۴ · تایید امضای رمزنگاری",
         traceLine: "POST /v1/infer · region=eu-central · sig=ok",
         traceBadge: "38ms",
       },
       latency: {
-        title: "تأخیر لبه در مناطق کلیدی",
-        description: "توزیع هوشمند ترافیک برای پاسخ‌گویی یکنواخت در زمان اوج بار.",
-        statValue: "99.98%",
-        statLabel: "پایداری شبکه در ۳۰ روز گذشته",
+        title: "زمان پاسخ‌گویی در مناطق مختلف",
+        description: "توزیع خودکار بار بین سرورها برای حفظ سرعت یکنواخت در زمان اوج مصرف.",
+        statValue: "۴ منطقه",
+        statLabel: "مقادیر نمونه پروفایل مسیریابی",
         regions: [
           { name: "EU-Central", ms: "24ms", width: 38 },
           { name: "US-East", ms: "31ms", width: 52 },
@@ -211,94 +235,97 @@ const dictionaries: Record<Locale, Dictionary> = {
       },
       rbac: {
         title: "کنترل دسترسی و کلیدهای API",
-        description: "تفکیک دقیق اختیارات تیم فنی، تحلیلگر و بخش مالی در سطح پروژه.",
+        description: "تعیین دقیق سطح دسترسی اعضای فنی، تحلیلگر و بخش مالی در هر پروژه.",
         roles: [
           { role: "Admin", scope: "مدیریت کلیدها و تنظیمات امنیتی", badge: "Full" },
-          { role: "Engineer", scope: "اجرای پایپ‌لاین و لاگ استنتاج", badge: "Scoped" },
-          { role: "Billing", scope: "مشاهده دفترکل USDT و فاکتورها", badge: "Read" },
+          { role: "Engineer", scope: "اجرای پایپ‌لاین و مشاهده لاگ‌ها", badge: "Scoped" },
+          { role: "Billing", scope: "مشاهده تراکنش‌های USDT و فاکتورها", badge: "Read" },
         ],
       },
       checkout: {
-        title: "همگام‌سازی RTL/LTR و پرداخت رمزارز",
+        title: "چیدمان دوزبانه و پرداخت آنی رمزارز",
         description:
-          "رابط کاربری دوزبانه واقعی در کنار درگاه پرداخت آنی تتر و USDC با تأیید خودکار شبکه.",
-        diffTitle: "تطبیق خودکار چیدمان",
-        rtlLabel: "fa · dir=\"rtl\" · Vazirmatn",
-        ltrLabel: "en · dir=\"ltr\" · Inter",
-        invoiceTitle: "صورتحساب آنی پلن Pro",
+          "پشتیبانی کامل از رابط راست‌به‌چپ فارسی همراه با درگاه تسویه مستقیم تتر و USDC.",
+        diffTitle: "تطبیق خودکار جهت صفحه",
+        rtlName: "فارسی (راست‌به‌چپ):",
+        rtlCode: "dir=\"rtl\" · Vazirmatn",
+        ltrName: "انگلیسی (چپ‌به‌راست):",
+        ltrCode: "dir=\"ltr\" · Inter",
+        invoiceTitle: "نمونه فاکتور پلن Pro",
         invoiceId: "#NX-4092",
         amount: "49.00 USDT",
         network: "TRC-20 / ERC-20",
         confirmations: "تأیید شبکه: 2/2",
-        status: "پرداخت تایید شد",
+        status: "تاییدشده",
       },
     },
     pricing: {
-      eyebrow: "تعرفه شفاف",
-      title: "شروع رایگان، ارتقا متناسب با مقیاس ترافیک",
-      subtitle: "پرداخت با کارت بانکی بین‌المللی یا تسویه آنی با رمزارز بدون کارمزد پنهان.",
-      paymentBadge: "پشتیبانی از کارت بانکی + USDT / USDC",
+      eyebrow: "تعرفه‌ها",
+      title: "با پلن رایگان شروع کنید و همگام با رشد پروژه ارتقا دهید",
+      subtitle: "امکان پرداخت با کارت بانکی بین‌المللی یا تسویه آنی رمزارز بدون کارمزد پنهان.",
+      paymentBadge: "پرداخت با کارت بانکی + USDT و USDC",
       monthly: "ماهانه",
       annual: "سالانه",
-      saveBadge: "۲۰٪ صرفه‌جویی",
+      saveBadge: "۲۰٪ تخفیف",
       perMonth: "/ ماه",
       billedAnnually: "پرداخت سالانه",
-      popularBadge: "محبوب‌ترین",
-      cta: "شروع با این پلن",
+      popularBadge: "پیشنهادی",
+      cta: "انتخاب پلن",
       tiers: [
         {
           id: "starter",
-          name: "شروع (Starter)",
-          description: "مناسب نمونه‌سازی و تست پایپ‌لاین‌های اولیه.",
+          name: "پایه",
+          description: "مناسب نمونه‌سازی اولیه و تست کلیدهای API.",
           monthlyPrice: "$0",
           annualPrice: "$0",
+          isFree: true,
           features: [
             "۱۰۰ هزار توکن ماهانه",
-            "دسترسی API دوزبانه FA/EN",
-            "محدودیت ۲ کلید API فعال",
-            "پشتیبانی انجمن توسعه‌دهندگان",
+            "دسترسی کامل API دوزبانه FA/EN",
+            "حداکثر ۲ کلید API فعال",
+            "مستندات فنی و پشتیبانی تیکتی پایه",
           ],
         },
         {
           id: "pro",
-          name: "حرفه‌ای (Pro)",
-          description: "برای تیم‌های محصول و سرویس‌های عملیاتی پرترافیک.",
+          name: "حرفه‌ای",
+          description: "مناسب تیم‌های محصول و سرویس‌های پرترافیک.",
           monthlyPrice: "$49",
           annualPrice: "$39",
           highlighted: true,
           features: [
             "۵ میلیون توکن ماهانه",
-            "مسیریابی لبه زیر ۵۰ میلی‌ثانیه",
-            "تسویه آنی USDT / USDC و کارت",
-            "وب‌هوک امضاشده و اولویت صف",
+            "مسیریابی کم‌تأخیر در سرورهای منطقه‌ای",
+            "تسویه آنی با USDT، USDC و کارت",
+            "ارسال وب‌هوک امضاشده و اولویت پردازش",
           ],
         },
         {
           id: "enterprise",
-          name: "سازمانی (Enterprise)",
-          description: "ظرفیت اختصاصی، SLA قراردادی و کنترل دسترسی پیشرفته.",
+          name: "سازمانی",
+          description: "ظرفیت اختصاصی، قرارداد سطح سرویس و مدیریت دسترسی پیشرفته.",
           monthlyPrice: "$199",
           annualPrice: "$159",
           features: [
-            "صندلی نامحدود و RBAC کامل",
-            "کلاستر استنتاج اختصاصی",
-            "تضمین پایداری 99.99% SLA",
-            "فاکتور رسمی و تسویه چندامضایی",
+            "اعضای تیم نامحدود و RBAC کامل",
+            "سرورهای پردازشی اختصاصی",
+            "توافق‌نامه سطح سرویس (SLA) سفارشی",
+            "صدور فاکتور رسمی و تسویه چندامضایی",
           ],
         },
       ],
     },
     footer: {
-      tagline: "پلتفرم استنتاج هوشمند دوزبانه با تسویه آنی رمزارز.",
+      tagline: "پلتفرم دوزبانه اجرای مدل‌های هوش مصنوعی با پرداخت رمزارزی.",
       productTitle: "محصول",
-      resourcesTitle: "دسترسی و منابع",
+      resourcesTitle: "منابع و حساب کاربری",
       copyright: "© ۲۰۲۶ نکسوس ای‌آی. تمامی حقوق محفوظ است.",
-      settlementNote: "پرداخت با کارت بانکی و USDT / USDC",
+      settlementNote: "پشتیبانی از کارت بانکی، USDT و USDC",
     },
   },
   en: {
     appName: "NexusAI",
-    statusSubtitle: "Bilingual RTL/LTR and dark-first core is active.",
+    statusSubtitle: "Bilingual AI inference platform with instant USDT and USDC settlement.",
     switcher: {
       label: "Select language",
       fa: "فارسی",
@@ -309,66 +336,86 @@ const dictionaries: Record<Locale, Dictionary> = {
       mobileAriaLabel: "Mobile navigation",
       openMenu: "Open menu",
       closeMenu: "Close menu",
+      menuLabel: "Menu",
       features: "Features",
       pricing: "Pricing",
       blog: "Blog",
       dashboard: "Dashboard",
       login: "Login",
-      getStarted: "Get Started",
+      getStarted: "Create Account",
     },
     hero: {
-      badge: "v2.4 Engine · Crypto & Global Billing",
-      headline: "Production AI inference with sub-50ms edge routing",
+      badge: "Bilingual AI API & Stablecoin Billing",
+      headline: "Run AI pipelines with instant stablecoin billing",
       subtitle:
-        "Run code audits and bilingual LLM pipelines in one RTL/LTR-ready workspace, monitor live token throughput, and settle workspace billing in USDT or USDC.",
+        "Run code checks and LLM pipelines in one RTL/LTR workspace, inspect live token usage, and settle invoices with USDT or USDC.",
       primaryCta: "Launch Workspace",
-      secondaryCta: "View Pricing & Specs",
-      trustLabel: "Instant settlement & developer ecosystem",
+      secondaryCta: "View Pricing",
+      trustLabel: "Supported settlement & developer tools",
       glass: {
-        windowTitle: "Live Runtime Preview",
-        engineStatus: "Engine Online",
-        latencyLabel: "P95 Latency",
+        windowTitle: "Sample Runtime Preview",
+        engineStatus: "Preview Ready",
+        latencyLabel: "Sample",
+        latencyMetric: "P95",
         latencyValue: "42ms",
-        throughputLabel: "Throughput",
+        throughputLabel: "Sample Throughput",
         throughputValue: "1,420 tok/s",
         throughputPercent: 78,
         tabs: {
           audit: {
             label: "Code Audit",
-            promptLabel: "Target",
-            prompt: "Verify POST /api/webhooks/crypto HMAC-SHA256 signature guard",
-            status: "0 critical leaks · timing-safe check",
-            meta: "842 tokens · 12.4ms verify",
+            promptLabel: "Sample Request",
+            promptParts: [
+              { text: "Verify " },
+              { text: "POST /api/webhooks/crypto", dir: "ltr", mono: true },
+              { text: " signature with " },
+              { text: "HMAC-SHA256", dir: "ltr", mono: true },
+            ],
+            status: "0 critical issues · signature verification passed",
+            metaParts: [
+              { text: "842 tokens", dir: "ltr", mono: true },
+              { text: " · " },
+              { text: "12.4ms verify", dir: "ltr", mono: true },
+            ],
           },
           pipeline: {
             label: "API Pipeline",
-            promptLabel: "Stream",
-            prompt: "bilingual-stream -> edge-router -> instant USDT ledger",
-            status: "99.98% uptime · zero queue drift",
-            meta: "1,420 tok/s · balanced nodes",
+            promptLabel: "Sample Flow",
+            promptParts: [
+              { text: "Route " },
+              { text: "fa-IR", dir: "ltr", mono: true },
+              { text: " stream across edge nodes to an instant " },
+              { text: "USDT", dir: "ltr", mono: true },
+              { text: " ledger" },
+            ],
+            status: "Simulated health · no queue backlog",
+            metaParts: [
+              { text: "1,420 tok/s", dir: "ltr", mono: true },
+              { text: " · balanced nodes" },
+            ],
           },
         },
       },
     },
     features: {
       eyebrow: "Core Architecture",
-      title: "Built for low-latency inference and borderless billing",
+      title: "Low-latency request routing and direct crypto billing",
       subtitle:
-        "Four foundational layers connecting bilingual routing, access control, and instant stablecoin settlement.",
+        "Four core capabilities connecting bilingual routing, scoped team access, and instant stablecoin settlement.",
       workflow: {
-        title: "End-to-End Inference & Settlement Flow",
+        title: "End-to-End Request & Settlement Flow",
         description:
-          "Every request routes to the nearest edge node, verifies signatures, and settles token usage in real time.",
+          "Each request routes to a regional node, verifies signatures, and records token usage immediately.",
         steps: ["Prompt", "Route", "Verify", "Settle"],
-        activeStage: "Step 3 of 4 · Cryptographic Attestation",
+        activeStage: "Step 3 of 4 · Signature Verification",
         traceLine: "POST /v1/infer · region=eu-central · sig=ok",
         traceBadge: "38ms",
       },
       latency: {
         title: "Regional Edge Latency",
-        description: "Adaptive routing keeps tail latency flat under burst workloads.",
-        statValue: "99.98%",
-        statLabel: "Measured uptime over the last 30 days",
+        description: "Automatic traffic distribution keeps response times steady during traffic spikes.",
+        statValue: "4 Regions",
+        statLabel: "Sample routing latency profile",
         regions: [
           { name: "EU-Central", ms: "24ms", width: 38 },
           { name: "US-East", ms: "31ms", width: 52 },
@@ -386,13 +433,15 @@ const dictionaries: Record<Locale, Dictionary> = {
         ],
       },
       checkout: {
-        title: "Bilingual RTL/LTR & Instant Crypto Checkout",
+        title: "Bilingual RTL/LTR & Crypto Checkout",
         description:
-          "Native layout mirroring paired with automated USDT and USDC on-chain confirmation.",
+          "Native RTL/LTR layout mirroring paired with direct USDT and USDC settlement.",
         diffTitle: "Bidirectional Layout Sync",
-        rtlLabel: "fa · dir=\"rtl\" · Vazirmatn",
-        ltrLabel: "en · dir=\"ltr\" · Inter",
-        invoiceTitle: "Instant Pro Plan Checkout",
+        rtlName: "Persian (RTL):",
+        rtlCode: "dir=\"rtl\" · Vazirmatn",
+        ltrName: "English (LTR):",
+        ltrCode: "dir=\"ltr\" · Inter",
+        invoiceTitle: "Sample Pro Invoice",
         invoiceId: "#NX-4092",
         amount: "49.00 USDT",
         network: "TRC-20 / ERC-20",
@@ -402,40 +451,41 @@ const dictionaries: Record<Locale, Dictionary> = {
     },
     pricing: {
       eyebrow: "Transparent Pricing",
-      title: "Start free, scale cleanly with predictable billing",
-      subtitle: "Pay by card or settle instantly with stablecoins without hidden markups.",
-      paymentBadge: "Supports Card + USDT / USDC Billing",
+      title: "Start free and scale with predictable usage billing",
+      subtitle: "Pay by card or settle directly with stablecoins without hidden markups.",
+      paymentBadge: "Card + USDT / USDC Supported",
       monthly: "Monthly",
       annual: "Annual",
       saveBadge: "Save 20%",
       perMonth: "/ mo",
       billedAnnually: "Billed annually",
-      popularBadge: "Most Popular",
-      cta: "Get Started",
+      popularBadge: "Recommended",
+      cta: "Choose Plan",
       tiers: [
         {
           id: "starter",
           name: "Starter",
-          description: "Ideal for prototyping prompts and testing edge routes.",
+          description: "For prototyping prompts and testing edge API routes.",
           monthlyPrice: "$0",
           annualPrice: "$0",
+          isFree: true,
           features: [
             "100K tokens per month",
             "Bilingual FA/EN API access",
             "Up to 2 scoped API keys",
-            "Community Discord support",
+            "Technical docs & standard ticket support",
           ],
         },
         {
           id: "pro",
           name: "Pro",
-          description: "For shipping production apps with predictable low latency.",
+          description: "For shipping production apps with predictable throughput.",
           monthlyPrice: "$49",
           annualPrice: "$39",
           highlighted: true,
           features: [
             "5M tokens per month",
-            "Sub-50ms edge routing",
+            "Low-latency regional routing",
             "Instant USDT / USDC & Card billing",
             "Signed webhooks & priority queue",
           ],
@@ -443,24 +493,24 @@ const dictionaries: Record<Locale, Dictionary> = {
         {
           id: "enterprise",
           name: "Enterprise",
-          description: "Dedicated capacity, custom SLAs, and strict governance.",
+          description: "Dedicated capacity, custom governance, and tailored SLAs.",
           monthlyPrice: "$199",
           annualPrice: "$159",
           features: [
-            "Unlimited seats & full RBAC",
+            "Unlimited team members & full RBAC",
             "Dedicated GPU inference pools",
-            "99.99% uptime SLA guarantee",
+            "Custom uptime SLA & dedicated onboarding",
             "Custom invoicing & multi-sig settlement",
           ],
         },
       ],
     },
     footer: {
-      tagline: "Bilingual AI inference platform with instant crypto billing.",
+      tagline: "Bilingual AI inference platform with direct crypto billing.",
       productTitle: "Product",
       resourcesTitle: "Resources",
       copyright: "© 2026 NexusAI. All rights reserved.",
-      settlementNote: "Card & USDT / USDC supported",
+      settlementNote: "Card, USDT & USDC supported",
     },
   },
 };
@@ -478,4 +528,20 @@ export function getDirection(locale: Locale): Direction {
 /** Retrieve the strictly typed dictionary for a validated locale. */
 export function getDictionary(locale: Locale): Dictionary {
   return dictionaries[locale];
+}
+
+const LTR_TOKEN_PATTERN = /([A-Za-z0-9][A-Za-z0-9./_-]*)/g;
+const LTR_TOKEN_EXACT = /^[A-Za-z0-9][A-Za-z0-9./_-]*$/;
+
+/** Split text into neutral prose and embedded LTR technical/numeric tokens. */
+export function splitBidiRuns(
+  text: string
+): readonly { value: string; isLtr: boolean }[] {
+  return text
+    .split(LTR_TOKEN_PATTERN)
+    .filter(Boolean)
+    .map((value) => ({
+      value,
+      isLtr: LTR_TOKEN_EXACT.test(value),
+    }));
 }

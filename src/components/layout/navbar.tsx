@@ -65,11 +65,11 @@ export function Navbar({ locale, dict }: NavbarProps) {
   ] as const;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#09090b]/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#09090b]/95">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 ps-4 pe-4 sm:ps-6 sm:pe-6">
         <Link
           href={`/${locale}`}
-          className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-90"
+          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-lg ps-1 pe-1 text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-90"
         >
           <BrandMark />
           <span>{dict.appName}</span>
@@ -77,7 +77,7 @@ export function Navbar({ locale, dict }: NavbarProps) {
 
         <nav
           aria-label={dict.nav.ariaLabel}
-          className="hidden items-center gap-6 md:flex lg:gap-8"
+          className="hidden items-center gap-2 md:flex lg:gap-4"
         >
           {navLinks.map((item) => {
             const isActive =
@@ -89,7 +89,7 @@ export function Navbar({ locale, dict }: NavbarProps) {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "whitespace-nowrap text-sm font-medium transition-colors",
+                  "inline-flex min-h-11 cursor-pointer items-center rounded-lg ps-2.5 pe-2.5 whitespace-nowrap text-sm font-medium transition-colors",
                   isActive
                     ? "text-zinc-50"
                     : "text-zinc-400 hover:text-zinc-100"
@@ -109,13 +109,13 @@ export function Navbar({ locale, dict }: NavbarProps) {
           />
           <Link
             href={`/${locale}/login`}
-            className="inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-lg ps-3 pe-3 py-1.5 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg ps-3.5 pe-3.5 py-2 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white"
           >
             {dict.nav.login}
           </Link>
           <Link
             href={`/${locale}/register`}
-            className="inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-lg bg-zinc-100 ps-4 pe-4 py-1.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg bg-zinc-100 ps-4 pe-4 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
           >
             {dict.nav.getStarted}
           </Link>
@@ -127,20 +127,21 @@ export function Navbar({ locale, dict }: NavbarProps) {
           aria-expanded={mobileOpen}
           aria-controls={mobileMenuId}
           aria-label={mobileOpen ? dict.nav.closeMenu : dict.nav.openMenu}
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#121215] text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white md:hidden"
+          className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#121215] ps-3 pe-3 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white md:hidden"
         >
           {mobileOpen ? (
-            <X className="size-5" aria-hidden="true" />
+            <X className="size-4 shrink-0" aria-hidden="true" />
           ) : (
-            <Menu className="size-5" aria-hidden="true" />
+            <Menu className="size-4 shrink-0" aria-hidden="true" />
           )}
+          <span>{dict.nav.menuLabel}</span>
         </button>
       </div>
 
       {mobileOpen ? (
         <div
           id={mobileMenuId}
-          className="border-t border-white/10 bg-[#09090b]/95 ps-4 pe-4 pb-5 pt-3 backdrop-blur-md md:hidden"
+          className="border-t border-white/10 bg-[#09090b] ps-4 pe-4 pb-5 pt-3 md:hidden"
         >
           <nav
             aria-label={dict.nav.mobileAriaLabel}
@@ -157,7 +158,7 @@ export function Navbar({ locale, dict }: NavbarProps) {
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "flex min-h-10 items-center rounded-lg ps-3 pe-3 py-2 text-start text-sm font-medium transition-colors",
+                    "flex min-h-11 cursor-pointer items-center rounded-lg ps-3 pe-3 py-2 text-start text-sm font-medium transition-colors",
                     isActive
                       ? "bg-white/10 text-zinc-50"
                       : "text-zinc-300 hover:bg-white/5 hover:text-zinc-50"
@@ -181,14 +182,14 @@ export function Navbar({ locale, dict }: NavbarProps) {
               <Link
                 href={`/${locale}/login`}
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex min-h-10 items-center justify-center rounded-lg border border-white/10 bg-[#121215] ps-3 pe-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-[#121215] ps-3 pe-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white"
               >
                 {dict.nav.login}
               </Link>
               <Link
                 href={`/${locale}/register`}
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-zinc-100 ps-3 pe-3 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-zinc-100 ps-3 pe-3 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
               >
                 {dict.nav.getStarted}
               </Link>

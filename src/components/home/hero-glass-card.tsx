@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, type ReactNode, useState } from "react";
+import { Component, type ReactNode, useEffect, useState } from "react";
 import { GlassCard, LiquidGlassContainer } from "react-webgl-liquid-glass";
 import { QuixLoader } from "@/components/vendor/quix";
 import type { Dictionary, Direction } from "@/lib/i18n";
@@ -51,6 +51,8 @@ function ArchitecturalBackdrop() {
       }}
     >
       <svg
+        width="480"
+        height="420"
         viewBox="0 0 480 420"
         fill="none"
         preserveAspectRatio="xMidYMid slice"
@@ -111,23 +113,25 @@ function GlassPreviewContent({
   copy,
   activeTab,
   onSelectTab,
+  paused,
 }: {
   dir: Direction;
   copy: HeroGlassCopy;
   activeTab: TabKey;
   onSelectTab: (tab: TabKey) => void;
+  paused: boolean;
 }) {
   const activeSpec = copy.tabs[activeTab];
   const throughputPercent =
     activeTab === "audit" ? copy.throughputPercent : Math.min(94, copy.throughputPercent + 10);
 
   return (
-    <div dir={dir} className="flex flex-col gap-4 text-start">
+    <div dir={dir} className="flex min-w-0 flex-col gap-4 text-start">
       <div
-        className="flex flex-wrap items-center justify-between gap-3 pb-3"
+        className="flex min-w-0 flex-wrap items-center justify-between gap-2 pb-3"
         style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.12)" }}
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <div
             className="flex size-8 shrink-0 items-center justify-center rounded-lg"
             style={{
@@ -135,9 +139,14 @@ function GlassPreviewContent({
               border: "1px solid rgba(52, 211, 153, 0.35)",
             }}
           >
-            <QuixLoader type="dot-sparkle" size={20} color="#34d399" />
+            <QuixLoader
+              type="dot-sparkle"
+              size={20}
+              color="#34d399"
+              paused={paused}
+            />
           </div>
-          <div className="flex flex-col">
+          <div className="flex min-w-0 flex-col">
             <span className="text-xs font-semibold" style={{ color: "#fafafa" }}>
               {copy.windowTitle}
             </span>
@@ -148,20 +157,21 @@ function GlassPreviewContent({
         </div>
 
         <div
-          className="inline-flex items-center gap-1.5 rounded-full ps-2.5 pe-2.5 py-1 text-xs font-medium tabular-nums"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full ps-2.5 pe-2.5 py-1 text-xs font-medium tabular-nums"
           style={{
             backgroundColor: "rgba(255, 255, 255, 0.08)",
             border: "1px solid rgba(255, 255, 255, 0.14)",
             color: "#fafafa",
           }}
         >
-          <span
-            className="size-1.5 rounded-full"
-            style={{ backgroundColor: "#34d399" }}
-            aria-hidden="true"
-          />
-          <span>{copy.latencyLabel}:</span>
-          <span dir="ltr">{copy.latencyValue}</span>
+          <span>{copy.latencyLabel}</span>
+          <bdi dir="ltr" className="inline-block font-mono tabular-nums">
+            {copy.latencyMetric}
+          </bdi>
+          <span>:</span>
+          <bdi dir="ltr" className="inline-block font-mono tabular-nums">
+            {copy.latencyValue}
+          </bdi>
         </div>
       </div>
 
@@ -184,8 +194,8 @@ function GlassPreviewContent({
               aria-selected={isSelected}
               onClick={() => onSelectTab(tabKey)}
               className={cn(
-                "min-h-9 rounded-lg ps-3 pe-3 py-1.5 text-xs font-medium transition-colors",
-                isSelected ? "font-semibold" : ""
+                "min-h-11 cursor-pointer rounded-lg ps-3 pe-3 py-2 text-xs transition-colors",
+                isSelected ? "font-semibold" : "font-medium"
               )}
               style={
                 isSelected
@@ -207,68 +217,83 @@ function GlassPreviewContent({
 
       <div
         role="tabpanel"
-        className="flex flex-col gap-3 rounded-xl p-3.5"
+        className="flex min-w-0 flex-col gap-3 rounded-xl p-3 sm:p-3.5"
         style={{
           backgroundColor: "rgba(9, 9, 11, 0.72)",
           border: "1px solid rgba(255, 255, 255, 0.1)",
         }}
       >
-        <div className="flex items-center justify-between gap-2">
-          <span
-            className={cn(
-              "text-[11px] font-medium",
-              dir === "ltr" && "uppercase tracking-wider"
-            )}
-            style={{ color: "#a1a1aa" }}
-          >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-medium" style={{ color: "#a1a1aa" }}>
             {activeSpec.promptLabel}
           </span>
           <span
-            dir="ltr"
             className="text-[11px] font-medium tabular-nums"
             style={{ color: "#a1a1aa" }}
           >
-            {activeSpec.meta}
+            {activeSpec.metaParts.map((part, idx) =>
+              part.dir === "ltr" ? (
+                <bdi
+                  key={idx}
+                  dir="ltr"
+                  className={cn(
+                    "inline-block tabular-nums",
+                    part.mono && "font-mono"
+                  )}
+                >
+                  {part.text}
+                </bdi>
+              ) : (
+                part.text
+              )
+            )}
           </span>
         </div>
 
         <p
-          className="rounded-lg p-2.5 font-mono text-xs leading-relaxed"
+          className="rounded-lg p-2.5 text-xs leading-relaxed text-start break-words"
           style={{
             backgroundColor: "rgba(255, 255, 255, 0.04)",
             border: "1px solid rgba(255, 255, 255, 0.08)",
             color: "#e4e4e7",
           }}
         >
-          {activeSpec.prompt}
+          {activeSpec.promptParts.map((part, idx) =>
+            part.mono ? (
+              <code
+                key={idx}
+                dir="ltr"
+                className="inline-block max-w-full break-all rounded bg-white/10 ps-1.5 pe-1.5 py-0.5 font-mono text-[11px] text-emerald-200"
+              >
+                {part.text}
+              </code>
+            ) : (
+              part.text
+            )
+          )}
         </p>
 
-        <div className="flex items-center gap-2 text-xs font-medium" style={{ color: "#34d399" }}>
-          <span
-            className="size-1.5 shrink-0 rounded-full"
-            style={{ backgroundColor: "#34d399" }}
-            aria-hidden="true"
-          />
-          <span>{activeSpec.status}</span>
-        </div>
+        <p className="text-xs font-medium" style={{ color: "#34d399" }}>
+          {activeSpec.status}
+        </p>
       </div>
 
       <div
-        className="flex flex-col gap-2 rounded-xl p-3"
+        className="flex min-w-0 flex-col gap-2 rounded-xl p-3"
         style={{
           backgroundColor: "rgba(9, 9, 11, 0.58)",
           border: "1px solid rgba(255, 255, 255, 0.1)",
         }}
       >
-        <div className="flex items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span style={{ color: "#a1a1aa" }}>{copy.throughputLabel}</span>
-          <span
+          <bdi
             dir="ltr"
-            className="font-mono font-medium tabular-nums"
+            className="inline-block font-mono font-medium tabular-nums"
             style={{ color: "#fafafa" }}
           >
             {copy.throughputValue}
-          </span>
+          </bdi>
         </div>
         <div
           className="h-1.5 w-full overflow-hidden rounded-full"
@@ -294,6 +319,15 @@ function GlassPreviewContent({
 
 export function HeroGlassCard({ dir, copy }: HeroGlassCardProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("audit");
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setPrefersReducedMotion(mediaQuery.matches);
+    updatePreference();
+    mediaQuery.addEventListener("change", updatePreference);
+    return () => mediaQuery.removeEventListener("change", updatePreference);
+  }, []);
 
   const previewNode = (
     <GlassPreviewContent
@@ -301,12 +335,13 @@ export function HeroGlassCard({ dir, copy }: HeroGlassCardProps) {
       copy={copy}
       activeTab={activeTab}
       onSelectTab={setActiveTab}
+      paused={prefersReducedMotion}
     />
   );
 
   const fallbackPanel = (
     <div
-      className="relative rounded-[22px] p-5 backdrop-blur-xl"
+      className="relative rounded-[22px] p-4 backdrop-blur-xl sm:p-5"
       style={{
         backgroundColor: "rgba(18, 18, 21, 0.82)",
         border: "1px solid rgba(255, 255, 255, 0.14)",
@@ -319,9 +354,9 @@ export function HeroGlassCard({ dir, copy }: HeroGlassCardProps) {
   );
 
   return (
-    <div className="relative w-full">
+    <div className="relative min-w-0 w-full">
       <LiquidGlassContainer
-        className="relative overflow-hidden p-4 sm:p-6"
+        className="relative overflow-hidden p-3 sm:p-5"
         style={{
           borderRadius: "24px",
           backgroundColor: "#0b0b0f",
@@ -344,8 +379,9 @@ export function HeroGlassCard({ dir, copy }: HeroGlassCardProps) {
             alpha={96}
             maxDpr={1.25}
             targetFps={30}
+            contentClassName="min-w-0 sm:p-2"
             style={{
-              padding: 20,
+              padding: 12,
               color: "#fafafa",
               width: "100%",
             }}
