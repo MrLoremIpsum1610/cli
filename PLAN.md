@@ -12,6 +12,10 @@ Do NOT install all packages upfront. Install ONLY the packages explicitly listed
 - **Phase 5 (Blog):** `react-markdown`, `remark-gfm`, `rehype-sanitize`
 - **Phase 6 (Audit):** Run `.agents/skills/stageshow/scripts/class-clash.mjs` & `layout.mjs` (Python `antislop-pixel` optional)
 
+# MASTER TOOLING & VENDOR POLICY
+- **NPM Packages:** All dependencies (Next.js, Tailwind v4, Lucide, Zod, Sonner, Prisma, Auth, Recharts, Markdown, `react-webgl-liquid-glass`) are ALREADY installed. NEVER run `npm install`.
+- **Build Command:** Always verify with `npm run typecheck` AND `npm run build` (uses `--webpack`).
+- **Quix Vendor Vault:** Check `VENDOR_INDEX.md` before building any loader, toggle, or progress bar; import directly from `@/components/vendor/quix` (read-only).
 ---
 
 ## TASK 0.1: Senior Full-Stack Backbone, Hygiene & Bilingual Core
@@ -110,6 +114,8 @@ Do NOT install all packages upfront. Install ONLY the packages explicitly listed
    - Subtle architectural radial background glow (refined zinc/emerald or crisp neutral studio lighting — NO generic purple-pink AI slop gradients).
    - Hierarchy: 1 compact pill badge (e.g., `v2.4 Engine · Crypto & Global Billing`), bold high-contrast H1 (max 2 lines, tight tracking for EN, comfortable line-height for FA), crisp 1–2 sentence value proposition, 2 CTAs (Primary + Secondary), and a subtle trust strip showing supported settlement/ecosystem marks (reference `.agents/skills/stageshow/kit/brands/` SVGs such as Tether/USDC/GitHub).
 3. Replace the temporary smoke test in `src/app/[locale]/page.tsx` with `<HeroSection locale={locale} dict={dict} />`.
+4. Inspect `node_modules/react-webgl-liquid-glass` (`.d.ts` / `README.md`) first for exact props, and place a high-contrast architectural background layer behind the glass card so real WebGL optical refraction is visibly showcased.
+5. Inside the Hero AI preview card, import `QuixLoader` (`type="dot-sparkle"`, compact size) from `@/components/vendor/quix` as the live engine indicator — do NOT code a custom spinner.
 
 ### Hard Rules
 - NEVER run `npm install`.
@@ -141,10 +147,39 @@ Do NOT install all packages upfront. Install ONLY the packages explicitly listed
 3. Build `src/components/layout/footer.tsx`:
    - Minimal 3-column architectural footer with links, locale sync, and bilingual copyright.
 4. Mount `FeaturesBento` and `PricingSection` below `HeroSection` in `src/app/[locale]/page.tsx`, and mount `Footer` in `src/app/[locale]/layout.tsx`.
+5. In `FeaturesBento`, use `QuixProgress` (`type="step-segments"` or `type="timeline"`, passing `dir={dir}` and localized `steps`) from `@/components/vendor/quix` inside one Bento card to visualize the live AI/crypto workflow.
+6. In `PricingSection`, use `QuixToggle` (`type="gradient-dot"`, controlled via `checked` + `onChange`) from `@/components/vendor/quix` for the Monthly/Annual billing switch instead of building a custom toggle.
 
 ### Hard Rules
 - NEVER run `npm install`.
 - Do NOT modify `Navbar` or `HeroSection`.
+
+### Verification
+- Run `npm run typecheck` AND `npm run build`. Both must PASS.
+
+---
+
+## TASK 1.4: Home Page Anti-Slop, Persian Copy & RTL/Bidi Audit
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md`, `.agents/skills/antislop-copywriting/SKILL.md`, `.agents/skills/antislop-layoutmobile/SKILL.md`, `.agents/skills/antislop-code/SKILL.md`
+> - **DISABLED SKILLS:** `stageshow`, `antislop-pixel`
+> - **SKILL TRANSITION:** Start a FRESH Antigravity chat for this audit. Audit ONLY Home Page files; do NOT touch `src/components/vendor/**`.
+
+### Allowed Scope
+- EDIT ONLY: `src/components/layout/navbar.tsx`, `src/components/layout/footer.tsx`, `src/components/home/hero-section.tsx`, `src/components/home/hero-glass-card.tsx`, `src/components/home/features-bento.tsx`, `src/components/home/pricing-section.tsx`, `src/lib/i18n.ts`
+
+### Exact Audit Checklist
+1. **Eliminate AI-Slop Visual Clichés (`antislop-ui`):**
+   - Remove redundant pulsing/static green status dots repeated across badges and rows (keep at most 1 meaningful live indicator where truly relevant).
+   - Ensure Hero H1 stays crisp at max 2 lines on desktop with disciplined typographic weight and spacing.
+2. **Fix Natural Persian & English Copy (`antislop-copywriting`):**
+   - Replace literal robotic Persian translations in `src/lib/i18n.ts` (e.g., rewrite «استقرار لبه», «زیرساخت استنتاج هوشمند», «تطبیق امن تایید شد» into natural, sharp Persian SaaS product language).
+3. **Fix RTL/Bidi Text Corruption:**
+   - Wrap mixed LTR technical tokens (`42ms`, `P95`, `POST /api/webhooks/crypto`, `HMAC-SHA256`, `1,420 tok/s`, `12.4 ms`) inside `<span dir="ltr" className="inline-block tabular-nums">` or `<bdi>` so numbers/units never scramble next to Persian text.
+   - Do NOT render Persian sentences in monospace code font; apply `font-mono` strictly to the English HTTP/endpoint tokens.
+4. **Mobile & Code Hygiene (`antislop-layoutmobile` & `antislop-code`):**
+   - Verify zero horizontal overflow at `375px` width in both `/fa` (RTL) and `/en` (LTR), and remove any dead CSS/unused props.
 
 ### Verification
 - Run `npm run typecheck` AND `npm run build`. Both must PASS.

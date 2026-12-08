@@ -10,23 +10,25 @@ You are acting STRICTLY as a Junior Execution Engineer. The System Architect has
 - NEVER proceed to the next task automatically. Finish one task, verify, report, and STOP.
 
 ## 2. STRICT ISOLATION FOR CUSTOM SKILLS ONLY (NATIVE SKILLS ALLOWED)
-
 - **Native Antigravity Ecosystem Skills (ALWAYS ALLOWED):**
-  All built-in/platform skills provided natively by the Antigravity ecosystem remain **fully enabled and unrestricted**. Use them normally whenever needed for environment, tooling, browser, or workflow operations.
+  All built-in/platform skills provided natively by the Antigravity ecosystem remain **fully enabled and unrestricted**.
+- **Managed Custom Skills (LAYERED POLICY):**
+  Applies ONLY to user-installed skills in `.agents/skills/` and `~/.agents/skills/`:
+  1. **Always Active on UI Build Tasks:** `.agents/skills/antislop-ui/SKILL.md` AND `~/.agents/skills/modern-web-guidance` are **ENABLED by default** on all UI creation tasks (prevents AI-slop aesthetics and 2019 legacy code upfront).
+  2. **Task-Gated Design References:** Only load the specific `.agents/skills/stageshow` reference file(s) listed in the current task (NEVER scan all `examples/` or read the global duplicate).
+  3. **Section-End Audit Skills (Run ONLY during Audit tasks):** `.agents/skills/antislop-copywriting/SKILL.md`, `.agents/skills/antislop-layoutmobile/SKILL.md`, `.agents/skills/antislop-code/SKILL.md`, `.agents/skills/antislop-human/SKILL.md`, and `.agents/skills/antislop-pixel/SKILL.md` are loaded ONLY in dedicated Section Audit tasks (e.g., `TASK 1.4`) to avoid overloading context with ~190KB on every micro-task.
 
-- **Managed Custom Skills (STRICTLY GATED BY `PLAN.md`):**
-  The isolation rules apply **ONLY** to the user-installed custom skills located in `.agents/skills/` and `~/.agents/skills/`:
-  - `antislop`, `antislop-code`, `antislop-copywriting`, `antislop-human`, `antislop-layoutmobile`, `antislop-pixel`, `antislop-ui`
-  - `stageshow`
-  - `modern-web-guidance`
+## 3. NO REINVENTING THE WHEEL & READ-ONLY VENDOR VAULT
+- Treat `src/components/vendor/**` as **STRICTLY READ-ONLY** during all normal feature tasks.
+- **Exception (Vendor Migration Tasks):** Whenever the Architect explicitly runs a dedicated vendor migration task (such as `TASK 1.1b` or future chart/gauge migrations), you may add/update files inside `src/components/vendor/**` and append their compact API entry to `VENDOR_INDEX.md`.
+- In all other tasks, NEVER rewrite or read full implementations inside `src/components/vendor/**`; only consult `VENDOR_INDEX.md` and `import` directly.
+- For pre-installed npm packages (e.g., `react-webgl-liquid-glass`, `recharts`), always check their `.d.ts` / `README.md` inside `node_modules/<pkg>/` before coding.
 
 - **Execution Rules for Managed Custom Skills:**
   1. NEVER preload or read all Managed Custom Skills at once.
   2. ONLY load the exact Managed Custom Skill(s) explicitly listed under `ACTIVE SKILL` in the current `PLAN.md` task.
   3. Explicitly IGNORE all other Managed Custom Skills until a task marks them as `ACTIVE`.
   4. When `stageshow` is active, read ONLY `.agents/skills/stageshow` and ignore the duplicate in `~/.agents/skills/stageshow`.
-## 3. NO REINVENTING THE WHEEL
-- If a task specifies an installed package (e.g., `react-webgl-liquid-glass`) or a local reference example, use it directly. Do NOT write custom shader/animation code from scratch unless ordered.
 ## 3.1. NO REINVENTING THE WHEEL & READ-ONLY VENDOR VAULT
 - Treat `src/components/vendor/**` as **STRICTLY READ-ONLY** (Exception: ONLY when the Architect explicitly authorizes a one-time vendor migration task such as `TASK 1.1b` may you create/edit files inside `src/components/vendor/**`).
 - In all normal feature tasks, NEVER regenerate, rewrite, reformat, or read the full implementation of files inside `src/components/vendor/**`.
