@@ -346,6 +346,136 @@ export interface Dictionary {
       };
     };
   };
+  dashboard: {
+    metaTitle: string;
+    shell: {
+      workspaceBadge: string;
+      title: string;
+      subtitle: string;
+      navAriaLabel: string;
+      tabOverview: string;
+      tabBilling: string;
+      tabAdmin: string;
+      planPrefix: string;
+      quotaSummaryPrefix: string;
+      plans: {
+        STARTER: string;
+        PRO: string;
+        ENTERPRISE: string;
+      };
+    };
+    usage: {
+      sectionAriaLabel: string;
+      kpiTokensTitle: string;
+      kpiTokensOf: string;
+      kpiLatencyTitle: string;
+      kpiLatencyUnit: string;
+      kpiLatencyHint: string;
+      kpiKeysTitle: string;
+      kpiKeysActiveOf: string;
+      kpiKeysHint: string;
+      sparkTokensLabel: string;
+      sparkLatencyLabel: string;
+      sparkRequestsLabel: string;
+      sparkLatestPrefix: string;
+      sparklineMessages: {
+        inspect: string;
+        sample: string;
+        sampleValue: string;
+        range: string;
+        up: string;
+        down: string;
+      };
+      chartTitle: string;
+      chartSubtitle: string;
+      chartEmptyHint: string;
+      metricTokens: string;
+      metricRequests: string;
+      tokensSeriesName: string;
+      requestsSeriesName: string;
+      tokUnit: string;
+      reqUnit: string;
+      lineLabels: {
+        label: string;
+        loading: string;
+        loadingStatus: string;
+        inspect: string;
+        noData: string;
+        missing: string;
+        dataCaption: string;
+        category: string;
+        total: string;
+        series: string;
+        seriesValue: string;
+        totalValue: string;
+      };
+      quotaTitle: string;
+      quotaSubtitle: string;
+      quotaUsedLabel: string;
+      quotaRemainingLabel: string;
+      quotaGaugeDetails: readonly string[];
+      upgradeCta: string;
+      endpointsTitle: string;
+      endpointsSubtitle: string;
+      endpointsChartSubtitle: string;
+      endpointsTotalLabel: string;
+      endpointsEmpty: string;
+      endpointsCountSuffix: string;
+    };
+    keys: {
+      title: string;
+      subtitle: string;
+      formTitle: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      nameRequired: string;
+      nameLengthError: string;
+      scopeLabel: string;
+      submitButton: string;
+      submittingButton: string;
+      createSuccess: string;
+      createError: string;
+      revealTitle: string;
+      revealWarning: string;
+      copyButton: string;
+      copiedButton: string;
+      copiedAnnouncement: string;
+      copyError: string;
+      dismissReveal: string;
+      listHeading: string;
+      emptyState: string;
+      activeBadge: string;
+      inactiveBadge: string;
+      prefixLabel: string;
+      createdLabel: string;
+      lastUsedLabel: string;
+      neverUsed: string;
+      toggleAriaPrefix: string;
+      toggleSuccessActive: string;
+      toggleSuccessInactive: string;
+      toggleError: string;
+      revokeButton: string;
+      revokeConfirm: string;
+      revokeCancel: string;
+      revoking: string;
+      revokeSuccess: string;
+      revokeError: string;
+      scopes: {
+        INFERENCE: {
+          label: string;
+          hint: string;
+        };
+        AUDIT: {
+          label: string;
+          hint: string;
+        };
+        READ_ONLY: {
+          label: string;
+          hint: string;
+        };
+      };
+    };
+  };
 }
 
 const dictionaries: Record<Locale, Dictionary> = {
@@ -752,6 +882,136 @@ const dictionaries: Record<Locale, Dictionary> = {
         },
       },
     },
+    dashboard: {
+      metaTitle: "داشبورد کاربری و کلیدهای API | نکسوس ای‌آی",
+      shell: {
+        workspaceBadge: "فضای کاری API",
+        title: "مصرف و کلیدهای دسترسی",
+        subtitle: "پایش مصرف توکن، تاخیر درخواست‌ها و مدیریت کلیدهای محدودشده API.",
+        navAriaLabel: "بخش‌های داشبورد",
+        tabOverview: "نمای کلی",
+        tabBilling: "صورتحساب رمزارزی",
+        tabAdmin: "پنل مدیریت",
+        planPrefix: "پلن",
+        quotaSummaryPrefix: "سهمیه مصرف‌شده:",
+        plans: {
+          STARTER: "Starter",
+          PRO: "Pro",
+          ENTERPRISE: "Enterprise",
+        },
+      },
+      usage: {
+        sectionAriaLabel: "آمار مصرف و سهمیه حساب",
+        kpiTokensTitle: "توکن مصرف‌شده",
+        kpiTokensOf: "از سهمیه",
+        kpiLatencyTitle: "میانگین تاخیر پاسخ",
+        kpiLatencyUnit: "میلی‌ثانیه",
+        kpiLatencyHint: "روند ۱۴ روز اخیر درخواست‌ها",
+        kpiKeysTitle: "کلیدهای API فعال",
+        kpiKeysActiveOf: "کلید از",
+        kpiKeysHint: "روند درخواست‌های روزانه",
+        sparkTokensLabel: "روند ۱۴ روزه توکن",
+        sparkLatencyLabel: "روند ۱۴ روزه تاخیر",
+        sparkRequestsLabel: "روند ۱۴ روزه درخواست‌ها",
+        sparkLatestPrefix: "آخرین روز:",
+        sparklineMessages: {
+          inspect: "{label}: بررسی نمونه‌ها",
+          sample: "نمونه {index}",
+          sampleValue: "{name}: {value}",
+          range: "از {first} تا {last}",
+          up: "افزایش {percent}٪",
+          down: "کاهش {percent}٪",
+        },
+        chartTitle: "مصرف ۱۴ روز اخیر",
+        chartSubtitle: "نمای روزانه مصرف توکن و تعداد درخواست‌های ثبت‌شده روی API.",
+        chartEmptyHint: "هنوز درخواستی ثبت نشده است؛ پس از اولین فراخوانی API نمودار پر می‌شود.",
+        metricTokens: "توکن‌ها",
+        metricRequests: "درخواست‌ها",
+        tokensSeriesName: "توکن مصرفی",
+        requestsSeriesName: "تعداد درخواست",
+        tokUnit: "توکن",
+        reqUnit: "درخواست",
+        lineLabels: {
+          label: "نمودار خطی مصرف ۱۴ روز اخیر",
+          loading: "در حال بارگذاری داده‌ها",
+          loadingStatus: "در حال بارگذاری",
+          inspect: "{label}: بررسی مقادیر",
+          noData: "داده‌ای موجود نیست",
+          missing: "بدون داده",
+          dataCaption: "جدول داده‌های {label}",
+          category: "تاریخ",
+          total: "مجموع",
+          series: "سری",
+          seriesValue: "{name} {value}",
+          totalValue: "مجموع {value}",
+        },
+        quotaTitle: "سهمیه ماهانه پلن",
+        quotaSubtitle: "میزان توکن استفاده‌شده نسبت به سقف پلن فعلی.",
+        quotaUsedLabel: "مصرف‌شده",
+        quotaRemainingLabel: "باقی‌مانده",
+        quotaGaugeDetails: ["مصرف سهمیه", "توکن باقی‌مانده"],
+        upgradeCta: "مدیریت و ارتقا با رمزارز",
+        endpointsTitle: "توزیع مصرف بر اساس مسیر API",
+        endpointsSubtitle: "سهم هر مسیر از مجموع توکن‌های مصرف‌شده",
+        endpointsChartSubtitle: "سهم هر مسیر",
+        endpointsTotalLabel: "مجموع مصرف",
+        endpointsEmpty: "هنوز ترافیکی برای تفکیک مسیرهای API ثبت نشده است.",
+        endpointsCountSuffix: "توکن",
+      },
+      keys: {
+        title: "کلیدهای دسترسی API",
+        subtitle: "کلیدها فقط با سطح دسترسی انتخاب‌شده صادر می‌شوند و مقدار کامل آن‌ها تنها یک بار هنگام ساخت نمایش داده می‌شود.",
+        formTitle: "صدور کلید جدید",
+        nameLabel: "نام کلید",
+        namePlaceholder: "مثلاً سرور تولیدی، سرویس پایش",
+        nameRequired: "نام کلید را وارد کنید.",
+        nameLengthError: "نام کلید باید بین ۲ تا ۶۰ کاراکتر باشد.",
+        scopeLabel: "سطح دسترسی (Scope)",
+        submitButton: "ساخت کلید API",
+        submittingButton: "در حال صدور...",
+        createSuccess: "کلید API جدید ساخته شد.",
+        createError: "خطا در ساخت کلید API. دوباره تلاش کنید.",
+        revealTitle: "کلید جدید آماده است — همین حالا ذخیره کنید",
+        revealWarning: "این مقدار کامل به دلایل امنیتی دیگر نمایش داده نخواهد شد.",
+        copyButton: "کپی کلید",
+        copiedButton: "کپی شد",
+        copiedAnnouncement: "کلید API در کلیپ‌بورد کپی شد.",
+        copyError: "دسترسی به کلیپ‌بورد ممکن نشد؛ کلید را به‌صورت دستی کپی کنید.",
+        dismissReveal: "بستن پیام",
+        listHeading: "کلیدهای ثبت‌شده",
+        emptyState: "هنوز کلید API فعالی ندارید. از فرم بالا اولین کلید محدودشده خود را بسازید.",
+        activeBadge: "فعال",
+        inactiveBadge: "غیرفعال",
+        prefixLabel: "پیشوند:",
+        createdLabel: "ساخته‌شده:",
+        lastUsedLabel: "آخرین استفاده:",
+        neverUsed: "استفاده نشده",
+        toggleAriaPrefix: "تغییر وضعیت فعال بودن کلید",
+        toggleSuccessActive: "کلید API فعال شد.",
+        toggleSuccessInactive: "کلید API غیرفعال شد.",
+        toggleError: "تغییر وضعیت کلید ناموفق بود.",
+        revokeButton: "لغو دائمی",
+        revokeConfirm: "تایید حذف",
+        revokeCancel: "انصراف",
+        revoking: "در حال حذف...",
+        revokeSuccess: "کلید API لغو و حذف شد.",
+        revokeError: "حذف کلید API ناموفق بود.",
+        scopes: {
+          INFERENCE: {
+            label: "اجرای کامل مدل (INFERENCE)",
+            hint: "دسترسی به اجرای پایپ‌لاین‌ها، بررسی کد و تولید بردار معنایی.",
+          },
+          AUDIT: {
+            label: "فقط بررسی و تحلیل (AUDIT)",
+            hint: "محدود به مسیرهای ممیزی کد و گزارش آسیب‌پذیری بدون اجرای پایپ‌لاین عمومی.",
+          },
+          READ_ONLY: {
+            label: "خواندن آمار و گزارش (READ_ONLY)",
+            hint: "فقط امکان خواندن وضعیت مصرف و متادیتای کلید بدون اجرای مدل.",
+          },
+        },
+      },
+    },
   },
   en: {
     appName: "NexusAI",
@@ -1154,6 +1414,136 @@ const dictionaries: Record<Locale, Dictionary> = {
         roles: {
           USER: "User",
           ADMIN: "Admin",
+        },
+      },
+    },
+    dashboard: {
+      metaTitle: "Dashboard & Scoped API Keys | NexusAI",
+      shell: {
+        workspaceBadge: "API Workspace",
+        title: "Usage & Scoped Keys",
+        subtitle: "Monitor token consumption, request latency, and scoped API credentials.",
+        navAriaLabel: "Dashboard sections",
+        tabOverview: "Overview",
+        tabBilling: "Crypto Billing",
+        tabAdmin: "Admin",
+        planPrefix: "Plan",
+        quotaSummaryPrefix: "Quota used:",
+        plans: {
+          STARTER: "Starter",
+          PRO: "Pro",
+          ENTERPRISE: "Enterprise",
+        },
+      },
+      usage: {
+        sectionAriaLabel: "Account usage and quota overview",
+        kpiTokensTitle: "Tokens Used",
+        kpiTokensOf: "of quota",
+        kpiLatencyTitle: "Avg Latency",
+        kpiLatencyUnit: "ms",
+        kpiLatencyHint: "14-day latency trend",
+        kpiKeysTitle: "Active API Keys",
+        kpiKeysActiveOf: "of",
+        kpiKeysHint: "14-day request trend",
+        sparkTokensLabel: "14-day token trend",
+        sparkLatencyLabel: "14-day latency trend",
+        sparkRequestsLabel: "14-day request trend",
+        sparkLatestPrefix: "Latest day:",
+        sparklineMessages: {
+          inspect: "{label}: inspect samples",
+          sample: "Sample {index}",
+          sampleValue: "{name}: {value}",
+          range: "from {first} to {last}",
+          up: "up {percent}%",
+          down: "down {percent}%",
+        },
+        chartTitle: "14-Day Consumption",
+        chartSubtitle: "Daily token throughput and logged request volume across your API keys.",
+        chartEmptyHint: "No API traffic recorded yet. Requests appear here after your first call.",
+        metricTokens: "Tokens",
+        metricRequests: "Requests",
+        tokensSeriesName: "Tokens used",
+        requestsSeriesName: "Requests",
+        tokUnit: "tokens",
+        reqUnit: "requests",
+        lineLabels: {
+          label: "14-day usage line chart",
+          loading: "Loading data",
+          loadingStatus: "Loading",
+          inspect: "{label}: inspect values",
+          noData: "No data",
+          missing: "no data",
+          dataCaption: "{label} data",
+          category: "Date",
+          total: "Total",
+          series: "Series",
+          seriesValue: "{name} {value}",
+          totalValue: "Total {value}",
+        },
+        quotaTitle: "Monthly Plan Quota",
+        quotaSubtitle: "Current token consumption against your plan ceiling.",
+        quotaUsedLabel: "Used",
+        quotaRemainingLabel: "Remaining",
+        quotaGaugeDetails: ["Quota used", "Tokens left"],
+        upgradeCta: "Upgrade with Crypto",
+        endpointsTitle: "Usage by Endpoint",
+        endpointsSubtitle: "Token distribution across invoked routes",
+        endpointsChartSubtitle: "Share by route",
+        endpointsTotalLabel: "Total logged",
+        endpointsEmpty: "No endpoint requests logged yet to compute route breakdown.",
+        endpointsCountSuffix: "tokens",
+      },
+      keys: {
+        title: "Scoped API Keys",
+        subtitle: "Keys are hashed before storage. The full secret token is shown once at creation.",
+        formTitle: "Create Scoped Key",
+        nameLabel: "Key name",
+        namePlaceholder: "e.g. production-gateway, ci-auditor",
+        nameRequired: "Enter a key name.",
+        nameLengthError: "Key name must be between 2 and 60 characters.",
+        scopeLabel: "Access scope",
+        submitButton: "Generate API Key",
+        submittingButton: "Generating...",
+        createSuccess: "Scoped API key generated.",
+        createError: "Unable to create API key. Please try again.",
+        revealTitle: "Key Created — Copy Now",
+        revealWarning: "For security, this secret value will not be shown again after you leave or dismiss.",
+        copyButton: "Copy key",
+        copiedButton: "Copied",
+        copiedAnnouncement: "API key copied to clipboard.",
+        copyError: "Clipboard access blocked. Select and copy the key manually.",
+        dismissReveal: "Dismiss",
+        listHeading: "Issued Keys",
+        emptyState: "No API keys issued yet. Create your first scoped key above.",
+        activeBadge: "Active",
+        inactiveBadge: "Paused",
+        prefixLabel: "Prefix:",
+        createdLabel: "Created:",
+        lastUsedLabel: "Last used:",
+        neverUsed: "Never used",
+        toggleAriaPrefix: "Toggle active status for key",
+        toggleSuccessActive: "API key enabled.",
+        toggleSuccessInactive: "API key paused.",
+        toggleError: "Failed to update key state.",
+        revokeButton: "Revoke",
+        revokeConfirm: "Confirm revoke",
+        revokeCancel: "Cancel",
+        revoking: "Revoking...",
+        revokeSuccess: "API key revoked.",
+        revokeError: "Failed to revoke API key.",
+        scopes: {
+          INFERENCE: {
+            label: "Full Inference (INFERENCE)",
+            hint: "Access code audits, AI pipelines, and embedding endpoints.",
+          },
+          AUDIT: {
+            label: "Audit Only (AUDIT)",
+            hint: "Restricted to security review and static analysis endpoints.",
+          },
+          READ_ONLY: {
+            label: "Read-Only Telemetry (READ_ONLY)",
+            hint: "Inspect usage stats and key metadata without invoking models.",
+          },
         },
       },
     },
