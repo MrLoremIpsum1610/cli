@@ -13,3 +13,5 @@ setup.bat
 .trae/
 .windsurf/
 .claude/
+.vercel
+.env*
