@@ -234,33 +234,130 @@ Do NOT install all packages upfront. Install ONLY the packages explicitly listed
 
 ---
 
-## TASK 4.3: Bilingual Crypto Billing & Plan Upgrade UI (`/[locale]/dashboard/billing`)
+Execute ONLY **TASK 4.3: Bilingual Crypto Billing & Plan Upgrade UI (`/[locale]/dashboard/billing`)** from `PLAN.md`.
 
-> 🚦 **MANAGED CUSTOM SKILL GATE:**
-> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md` (Mode 1: DURING), `~/.agents/skills/modern-web-guidance`, `.agents/skills/stageshow/references/craft.md`
-> - **DISABLED SKILLS:** `antislop-copywriting`, `antislop-pixel`, global `stageshow`
+### SESSION & SKILL DIRECTIVES (STRICT)
+- **antislop mode:** Explicit session override -> use **Mode 1: DURING** immediately without asking the mode question. Announce `antislop active: during (session override).` once before the first edit and omit it from the final 4-line report.
+- **Active Managed Custom Skills ONLY:**
+  1. `.agents/skills/antislop-ui/SKILL.md`
+  2. `~/.agents/skills/modern-web-guidance`
+  3. `.agents/skills/stageshow/references/craft.md`
+- **Disabled Skills:** Do NOT load `antislop-copywriting`, `antislop-layoutmobile`, `antislop-code`, `antislop-pixel`, or any other `stageshow` files/examples.
+- **Read-Only Vault & Packages:**
+  - NEVER run `npm install`.
+  - NEVER read or edit `src/components/vendor/**`. Consult ONLY `VENDOR_INDEX.md` for component props.
+  - NEVER edit any file outside the `Allowed Scope` below.
 
-### Allowed Scope
-- CREATE: `src/components/dashboard/crypto-billing-panel.tsx`, `src/app/[locale]/dashboard/billing/page.tsx`
-- EDIT: `src/lib/i18n.ts` (add natural Persian & English crypto checkout copy)
+### ALLOWED SCOPE (ONLY THESE 3 FILES)
+1. **CREATE:** `src/app/[locale]/dashboard/billing/page.tsx`
+2. **CREATE:** `src/components/dashboard/crypto-billing-panel.tsx`
+3. **EDIT:** `src/lib/i18n.ts` (append `dashboard.billing` typed schema and natural FA/EN copy ONLY; do not rewrite unrelated sections)
 
-### Exact Instructions
-1. **Server Page (`src/app/[locale]/dashboard/billing/page.tsx`):** Verify `getCurrentUser()`, fetch user's active plan, quota, and `CryptoInvoice` history, and pass to `CryptoBillingPanel` inside `DashboardShell`.
-2. **Crypto Checkout Flow (`crypto-billing-panel.tsx` — `'use client'`):**
-   - Plan cards (`PRO` $49 / `ENTERPRISE` $199) + asset/network selector (`USDT · TRC-20` / `USDC · ERC-20`) with crisp Tether/USDC SVGs (referencing `.agents/skills/stageshow/kit/brands/` SVGs with explicit `width`/`height`).
-   - Creating an invoice calls `POST /api/billing/crypto/checkout`, opens the live settlement box showing:
-     * Deposit address & invoice code (`dir="ltr"` + `font-mono` + Copy button).
-     * `QuixProgress` (`type="step-segments"`, `dir={dir}`, localized steps: Invoice Created -> Awaiting Transfer -> Signature Verified -> Plan Active).
-     * In non-production (`process.env.NODE_ENV !== "production"`), render a clearly labeled Dev Webhook Test action using `QuixToggle` (`type="arrow-swipe"`) that triggers `POST /api/billing/crypto/simulate` to test real HMAC webhook settlement and watch the plan & progress bar upgrade live!
-   - Responsive Invoice History table (`invoiceCode`, `plan`, `amount`, `asset/network`, `status`, `date`) with zero horizontal overflow at `375px`.
+### EXACT ARCHITECTURE & IMPLEMENTATION SPEC
 
-### Hard Rules
-- NEVER run `npm install`. NEVER read or edit `src/components/vendor/**`.
+#### 1. Server Page (`src/app/[locale]/dashboard/billing/page.tsx`)
+- Follow the exact server pattern of `src/app/[locale]/dashboard/page.tsx`:
+  - Validate `locale` with `isValidLocale(locale)` (call `notFound()` if invalid).
+  - Export `generateMetadata` returning `{ title: dict.dashboard.billing.metaTitle }`.
+  - Call `getCurrentUser()` from `@/lib/auth`; if null, `redirect(\`/${locale}/login\`)`.
+  - Query ONLY the current user's crypto invoices directly from Prisma (do NOT call `getUserDashboardOverview`, to keep Neon queries minimal):
+    ```ts
+    const rawInvoices = await prisma.cryptoInvoice.findMany({
+      where: { userId: currentUser.id },
+      orderBy: { createdAt: "desc" },
+      take: 25,
+    });
+    ```
+  - Serialize with `serializeCryptoInvoice` from `@/lib/crypto-billing`.
+  - Compute `usagePct = currentUser.tokenQuota > 0 ? Math.min(100, Math.round((currentUser.tokensUsed / currentUser.tokenQuota) * 100)) : 0`.
+  - Compute `const allowWebhookSimulation = process.env.NODE_ENV !== "production";` on the server and pass it as a boolean prop.
+  - Render `<DashboardShell locale={locale} dir={dir} dict={dict} user={{ name: currentUser.name, email: currentUser.email, role: currentUser.role, plan: currentUser.plan, usagePct }} activeTab="billing">` wrapping `<CryptoBillingPanel ... />`.
 
-### Verification
-- Run `npm run typecheck` AND `npm run build`. Both must PASS.
+#### 2. Client Component (`src/components/dashboard/crypto-billing-panel.tsx` — `'use client'`)
+Design Read (internalize): Operational dark billing workspace (`#09090b` canvas, `#121215` cards, `border-white/10`, single emerald/sky operational accents) matching `usage-overview.tsx` and `api-keys-panel.tsx`, dial ENERGY 1 / RHYTHM 2 / MOTION 1.
 
----
+Props passed from server page:
+- `locale: Locale`
+- `dir: Direction`
+- `copy: Dictionary["dashboard"]["billing"]`
+- `planNames: Dictionary["dashboard"]["shell"]["plans"]`
+- `currentUser: { plan: string; tokenQuota: number; tokensUsed: number }`
+- `initialInvoices: SerializedCryptoInvoice[]`
+- `allowWebhookSimulation: boolean`
+
+Implement these exact 4 interactive blocks:
+
+**A. Active Plan & Quota Strip (Top Context)**
+- Show user's live `plan` state (`currentPlan`, initialized from `currentUser.plan`), monthly `tokenQuota`, and `tokensUsed` formatted with `Intl.NumberFormat(locale === "fa" ? "fa-IR" : "en-US")`.
+- Note: Do NOT add decorative glowing dots or fake metrics.
+
+**B. Plan & Stablecoin Checkout Builder**
+- Two selectable billable plan cards matching `CRYPTO_PLAN_CONFIG` in `src/lib/crypto-billing.ts`:
+  - `PRO`: `$49` / `5,000,000` tokens monthly quota.
+  - `ENTERPRISE`: `$199` / `50,000,000` tokens monthly quota.
+  - Mark the user's currently active plan with a functional status tag (never disable upgrading or generating a renewal invoice, just indicate current plan clearly).
+- Asset/Network selector buttons (each `min-h-11`, `aria-pressed`):
+  - `USDT` · `TRC-20` with inline Tether SVG (`width="20" height="20"`, `aria-hidden="true"` — reuse the exact SVG geometry from `src/components/home/hero-section.tsx`, do NOT edit `hero-section.tsx`).
+  - `USDC` · `ERC-20` with inline USDC SVG (`width="20" height="20"`, `aria-hidden="true"` — reuse the exact SVG geometry from `src/components/home/hero-section.tsx`).
+- Submit button (`min-h-11`, disabled while creating, `aria-busy={isCreating}`) calls:
+  - `POST /api/billing/crypto/checkout` with JSON body `{ plan: selectedPlan, asset: selectedAsset, network: selectedAsset === "USDT" ? "TRC-20" : "ERC-20" }`.
+  - Expect `201` with `{ invoice: SerializedCryptoInvoice }`.
+  - On success: prepend `payload.invoice` to `invoices` state, set it as `activeInvoice`, show `toast.success(...)`, and call `router.refresh()`.
+  - On failure: set inline `role="alert"` error message + `toast.error(...)`.
+
+**C. Live Settlement Box (Active Invoice)**
+- Initialize `activeInvoice` to the most recent `PENDING` invoice in `initialInvoices` (if any), otherwise `initialInvoices[0] ?? null`. Users can also click an inspect button on any row in the Invoice History table to load that invoice into the Settlement Box.
+- If `activeInvoice` is null, render a clear empty state explaining how to generate an invoice above (satisfies R-27).
+- When an `activeInvoice` is selected, render:
+  1. **Settlement Stepper (`QuixProgress` from `@/components/vendor/quix`):**
+     - `type="step-segments"`
+     - `dir={dir}` (NEVER wrap `QuixProgress` in `dir="ltr"`)
+     - `steps={copy.steps}` (exact 4 localized steps: Invoice Created, Awaiting Transfer, Signature Verified, Plan Active)
+     - `current`: 0-indexed matching `features-bento.tsx` (`activeInvoice.status === "CONFIRMED" ? 3 : isSimulating ? 2 : 1`)
+     - `color={activeInvoice.status === "CONFIRMED" ? "#10b981" : "#38bdf8"}`
+     - `paused={prefersReducedMotion}` (detect via `window.matchMedia("(prefers-reduced-motion: reduce)")` in `useEffect`)
+     - Container: `w-full min-w-0 overflow-x-auto`.
+  2. **Invoice Details & Copy Controls:**
+     - `invoiceCode`, exact payable amount (`$49` / `$199` + asset/network e.g. `49 USDT · TRC-20`), `depositAddress`, and (when `CONFIRMED`) `txHash`.
+     - Wrap ALL technical strings (`invoiceCode`, `depositAddress`, `txHash`, asset/network, `$amount`) strictly in `<bdi dir="ltr" className="inline-block font-mono tabular-nums">` or `<code dir="ltr" className="font-mono ... select-all">`.
+     - Real working Copy buttons (`min-h-11`, `aria-label`, clipboard + textarea fallback matching `api-keys-panel.tsx`, `aria-live="polite"` copied announcement) for both `depositAddress` and `invoiceCode`.
+  3. **Dev-Only Signed Webhook Simulator (STRICTLY gated by `allowWebhookSimulation`):**
+     - Render ONLY when `allowWebhookSimulation === true` AND `activeInvoice.status === "PENDING"`.
+     - Clearly label it as a local development HMAC-SHA256 webhook test control (never pretend it is a real mainnet transaction).
+     - Use `QuixToggle` from `@/components/vendor/quix` with exact controlled props:
+       ```tsx
+       <QuixToggle !="=" "CONFIRMED"} "PENDING"} activeInvoice.status ariaBusy="{isSimulating}" ariaLabel="{copy.simulateToggleAria}" checked="{isSimulating" color="#10b981" disabled="{isSimulating" onChange="{(nextChecked)" paused="{prefersReducedMotion}" size="{68}" type="arrow-swipe" ||> {
+           if (nextChecked) void handleSimulateWebhook(activeInvoice);
+         }}
+       />
+       ```
+     - `handleSimulateWebhook`: calls `POST /api/billing/crypto/simulate` with `{ invoiceId: activeInvoice.id }`.
+     - On `200` response (`{ ok: true, invoice, user? }`):
+       - Update `activeInvoice` and matching item in `invoices` with `payload.invoice`.
+       - If `payload.user` is present, update local `currentPlan` and `currentQuota` state immediately.
+       - Show `toast.success(copy.simulateSuccess)` and call `router.refresh()` so `DashboardShell` refreshes live.
+     - On failure: revert toggle state, show inline error + `toast.error(...)`.
+
+**D. Responsive Invoice History Table**
+- Match `src/components/admin/users-table.tsx` responsive table pattern:
+  - Scroll container: `tabIndex={0}`, `role="region"`, `aria-labelledby={captionId}`, `aria-describedby={hintId}`, `min-w-0 w-full overflow-x-auto rounded-xl border border-white/10 bg-[#09090b]`.
+  - Mobile scroll hint (`sm:hidden`).
+  - Columns: `invoiceCode`, `plan`, `amount`, `asset / network`, `status`, `date`, and an Inspect button (`min-h-11`) that selects that invoice in the Live Settlement Box (highlighting the active row).
+  - Format dates with `Intl.DateTimeFormat(locale === "fa" ? "fa-IR-u-ca-persian" : "en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })`.
+  - Empty state row when `invoices.length === 0`.
+
+#### 3. Strict RTL, Bidi & Anti-Slop Rules
+- **ZERO em dashes (`—`)** anywhere in `src/lib/i18n.ts` or JSX (`R-02` Hard Gate). Never use `—` for empty placeholders or titles; use `:`, `,`, `·`, or explicit text.
+- **NO `tracking-tight` / `tracking-wide` / `tracking-wider` or `font-mono` on Persian text:** conditionally apply `locale === "en" && "tracking-tight"` on headings so Persian letters never distort or detach.
+- **Natural Persian copy:** Use clean product Persian (e.g., `صورتحساب رمزارزی`, `ارتقای پلن`, `صدور فاکتور`, `آدرس واریز`, `تاییدشده`, `در انتظار واریز`, `منقضی‌شده`, `آزمایش وب‌هوک امضاشده (محیط توسعه)`). No buzzwords (`AI Powered`, `Seamless`, `Revolutionary`, etc.).
+- **Zero horizontal page overflow at `375px`** on both `/fa/dashboard/billing` and `/en/dashboard/billing`.
+
+### VERIFICATION
+Run BOTH commands and confirm zero errors:
+1. `npm run typecheck`
+2. `npm run build`
+
+Stop immediately after verification and output ONLY the exact 4-line report specified in `AGENTS.md` §5.
 
 ## TASK 4.4: Phase 4 User Dashboard & Billing Anti-Slop, RTL/Bidi & Mobile Audit
 

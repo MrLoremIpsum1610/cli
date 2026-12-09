@@ -475,6 +475,81 @@ export interface Dictionary {
         };
       };
     };
+    billing: {
+      metaTitle: string;
+      summary: {
+        currentPlanLabel: string;
+        quotaLabel: string;
+        usedLabel: string;
+        tokensUnit: string;
+      };
+      checkout: {
+        title: string;
+        subtitle: string;
+        planGroupLabel: string;
+        activePlanBadge: string;
+        perMonth: string;
+        quotaSuffix: string;
+        proDescription: string;
+        enterpriseDescription: string;
+        assetGroupLabel: string;
+        usdtLabel: string;
+        usdtNetwork: string;
+        usdtNote: string;
+        usdcLabel: string;
+        usdcNetwork: string;
+        usdcNote: string;
+        submitButton: string;
+        submittingButton: string;
+        createSuccess: string;
+        createError: string;
+      };
+      settlement: {
+        title: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        invoiceCodeLabel: string;
+        amountLabel: string;
+        networkLabel: string;
+        addressLabel: string;
+        txHashLabel: string;
+        txHashMissing: string;
+        copyCodeAria: string;
+        copyAddressAria: string;
+        copyTxAria: string;
+        copyButton: string;
+        copiedButton: string;
+        copiedAnnouncement: string;
+        copyError: string;
+        steps: readonly string[];
+        simulatorTitle: string;
+        simulatorDescription: string;
+        simulateToggleAria: string;
+        simulateSuccess: string;
+        simulateError: string;
+      };
+      history: {
+        title: string;
+        subtitle: string;
+        caption: string;
+        scrollHint: string;
+        empty: string;
+        colCode: string;
+        colPlan: string;
+        colAmount: string;
+        colAssetNetwork: string;
+        colStatus: string;
+        colDate: string;
+        colAction: string;
+        inspectButton: string;
+        inspectingButton: string;
+        statuses: {
+          CONFIRMED: string;
+          PENDING: string;
+          EXPIRED: string;
+        };
+      };
+    };
   };
 }
 
@@ -1011,6 +1086,86 @@ const dictionaries: Record<Locale, Dictionary> = {
           },
         },
       },
+      billing: {
+        metaTitle: "صورتحساب رمزارزی و ارتقای پلن | نکسوس ای‌آی",
+        summary: {
+          currentPlanLabel: "پلن فعلی",
+          quotaLabel: "سهمیه ماهانه",
+          usedLabel: "مصرف‌شده",
+          tokensUnit: "توکن",
+        },
+        checkout: {
+          title: "صدور فاکتور و ارتقای پلن",
+          subtitle: "پلن و شبکه رمزارزی دلخواه را انتخاب کنید تا فاکتور اختصاصی تسویه صادر شود.",
+          planGroupLabel: "انتخاب پلن",
+          activePlanBadge: "پلن فعلی شما",
+          perMonth: "ماهانه",
+          quotaSuffix: "توکن سهمیه ماهانه",
+          proDescription: "مناسب تیم‌های فنی با پایپ‌لاین‌های مداوم بررسی کد و استنتاج.",
+          enterpriseDescription: "سهمیه بالا و آماده برای استقرارهای سازمانی و بارهای پرترافیک.",
+          assetGroupLabel: "انتخاب رمزارز و شبکه",
+          usdtLabel: "USDT",
+          usdtNetwork: "TRC-20",
+          usdtNote: "شبکه ترون با کارمزد پایین",
+          usdcLabel: "USDC",
+          usdcNetwork: "ERC-20",
+          usdcNote: "شبکه استاندارد اتریوم",
+          submitButton: "صدور فاکتور رمزارزی",
+          submittingButton: "در حال صدور فاکتور...",
+          createSuccess: "فاکتور رمزارزی جدید صادر شد.",
+          createError: "صدور فاکتور انجام نشد. دوباره تلاش کنید.",
+        },
+        settlement: {
+          title: "وضعیت تسویه فاکتور",
+          emptyTitle: "فاکتوری برای نمایش انتخاب نشده است",
+          emptyDescription: "برای صدور فاکتور با USDT یا USDC، پلن و شبکه را از بخش بالا انتخاب و ثبت کنید.",
+          invoiceCodeLabel: "شناسه فاکتور",
+          amountLabel: "مبلغ قابل پرداخت",
+          networkLabel: "شبکه انتقال",
+          addressLabel: "آدرس واریز اختصاصی",
+          txHashLabel: "شناسه تراکنش (TxHash)",
+          txHashMissing: "پس از تایید شبکه ثبت می‌شود",
+          copyCodeAria: "کپی شناسه فاکتور",
+          copyAddressAria: "کپی آدرس واریز",
+          copyTxAria: "کپی شناسه تراکنش",
+          copyButton: "کپی",
+          copiedButton: "کپی شد",
+          copiedAnnouncement: "مقدار در کلیپ‌بورد کپی شد.",
+          copyError: "دسترسی به کلیپ‌بورد ممکن نشد؛ مقدار را به‌صورت دستی کپی کنید.",
+          steps: [
+            "صدور فاکتور",
+            "در انتظار واریز",
+            "تایید امضای وب‌هوک",
+            "فعال‌سازی پلن",
+          ],
+          simulatorTitle: "آزمایش وب‌هوک امضاشده (محیط توسعه)",
+          simulatorDescription: "فقط برای آزمایش محلی: یک پیام تایید تسویه با امضای HMAC-SHA256 روی این فاکتور ارسال می‌شود و تراکنش واقعی بلاک‌چین انجام نمی‌شود.",
+          simulateToggleAria: "شبیه‌سازی تایید وب‌هوک رمزارزی",
+          simulateSuccess: "وب‌هوک تسویه تایید شد و سهمیه پلن به‌روزرسانی شد.",
+          simulateError: "شبیه‌سازی وب‌هوک ناموفق بود. دوباره تلاش کنید.",
+        },
+        history: {
+          title: "تاریخچه فاکتورهای رمزارزی",
+          subtitle: "فهرست فاکتورهای صادرشده و وضعیت تسویه آن‌ها.",
+          caption: "تاریخچه فاکتورهای رمزارزی حساب کاربری",
+          scrollHint: "برای مشاهده تمام ستون‌ها جدول را به صورت افقی اسکرول کنید",
+          empty: "هنوز فاکتور رمزارزی برای این حساب ثبت نشده است.",
+          colCode: "شناسه فاکتور",
+          colPlan: "پلن",
+          colAmount: "مبلغ",
+          colAssetNetwork: "رمزارز / شبکه",
+          colStatus: "وضعیت",
+          colDate: "تاریخ",
+          colAction: "اقدام",
+          inspectButton: "نمایش جزئیات",
+          inspectingButton: "در حال نمایش",
+          statuses: {
+            CONFIRMED: "تاییدشده",
+            PENDING: "در انتظار واریز",
+            EXPIRED: "منقضی‌شده",
+          },
+        },
+      },
     },
   },
   en: {
@@ -1543,6 +1698,86 @@ const dictionaries: Record<Locale, Dictionary> = {
           READ_ONLY: {
             label: "Read-Only Telemetry (READ_ONLY)",
             hint: "Inspect usage stats and key metadata without invoking models.",
+          },
+        },
+      },
+      billing: {
+        metaTitle: "Crypto Billing & Plan Upgrades | NexusAI",
+        summary: {
+          currentPlanLabel: "Current plan",
+          quotaLabel: "Monthly quota",
+          usedLabel: "Tokens used",
+          tokensUnit: "tokens",
+        },
+        checkout: {
+          title: "Plan Upgrade & Stablecoin Checkout",
+          subtitle: "Select a billing tier and stablecoin network to issue a settlement invoice.",
+          planGroupLabel: "Select billing plan",
+          activePlanBadge: "Current plan",
+          perMonth: "/ month",
+          quotaSuffix: "monthly tokens",
+          proDescription: "Built for teams running regular code audits and inference pipelines.",
+          enterpriseDescription: "High-volume monthly capacity for organization-wide API traffic.",
+          assetGroupLabel: "Settlement asset and network",
+          usdtLabel: "USDT",
+          usdtNetwork: "TRC-20",
+          usdtNote: "Low-fee TRON rail",
+          usdcLabel: "USDC",
+          usdcNetwork: "ERC-20",
+          usdcNote: "Ethereum mainnet rail",
+          submitButton: "Generate Crypto Invoice",
+          submittingButton: "Generating invoice...",
+          createSuccess: "Crypto invoice generated.",
+          createError: "Unable to create invoice. Please try again.",
+        },
+        settlement: {
+          title: "Live Settlement Status",
+          emptyTitle: "No active invoice selected",
+          emptyDescription: "Choose a plan tier and settlement rail above to generate your first crypto invoice.",
+          invoiceCodeLabel: "Invoice code",
+          amountLabel: "Amount due",
+          networkLabel: "Settlement network",
+          addressLabel: "Dedicated deposit address",
+          txHashLabel: "Transaction hash",
+          txHashMissing: "Recorded upon confirmation",
+          copyCodeAria: "Copy invoice code",
+          copyAddressAria: "Copy deposit address",
+          copyTxAria: "Copy transaction hash",
+          copyButton: "Copy",
+          copiedButton: "Copied",
+          copiedAnnouncement: "Copied to clipboard.",
+          copyError: "Clipboard access blocked. Copy the value manually.",
+          steps: [
+            "Invoice Created",
+            "Awaiting Transfer",
+            "Signature Verified",
+            "Plan Active",
+          ],
+          simulatorTitle: "Signed Webhook Test Control (Dev Only)",
+          simulatorDescription: "Local development control: dispatches a signed HMAC-SHA256 settlement event for this pending invoice without an on-chain transaction.",
+          simulateToggleAria: "Simulate signed crypto webhook settlement",
+          simulateSuccess: "Settlement webhook verified and account quota updated.",
+          simulateError: "Webhook simulation failed. Please try again.",
+        },
+        history: {
+          title: "Crypto Invoice History",
+          subtitle: "Issued stablecoin invoices and verification status.",
+          caption: "Crypto invoices and settlement ledger",
+          scrollHint: "Scroll horizontally to view all invoice columns",
+          empty: "No crypto invoices recorded yet.",
+          colCode: "Invoice",
+          colPlan: "Plan",
+          colAmount: "Amount",
+          colAssetNetwork: "Asset / Network",
+          colStatus: "Status",
+          colDate: "Date",
+          colAction: "Details",
+          inspectButton: "Inspect",
+          inspectingButton: "Active",
+          statuses: {
+            CONFIRMED: "Confirmed",
+            PENDING: "Pending",
+            EXPIRED: "Expired",
           },
         },
       },
