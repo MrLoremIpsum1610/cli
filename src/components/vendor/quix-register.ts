@@ -230,11 +230,26 @@ function registerProgressPack(): void {
       kind: "value", width: 320, accent: "#4F9DFF", target: 68,
       css: (c: string) => `.box{position:relative}svg{display:block;width:100%;height:auto;overflow:visible}
 .pg{filter:drop-shadow(0 0 8px ${rgba(c, .7)})}
-.v{position:absolute;left:0;right:0;bottom:6px;text-align:center}.v b{font-size:42px;font-weight:600;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1}.v b small{font-size:16px;font-weight:500;color:${SUB};margin-left:3px}
+.v{position:absolute;left:0;right:0;bottom:6px;text-align:center}.v b{font-size:42px;font-weight:600;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1}.w[dir="rtl"] .v b{letter-spacing:0}.v b small{font-size:16px;font-weight:500;color:${SUB};margin-inline-start:3px}
 .v .lb{display:block;font-size:12px;color:${MUT};margin-top:4px}
 .ax{display:flex;justify-content:space-between;font-size:11px;color:${MUT};padding:6px 6px 0}`,
-      html(o: ProgressOptions, w: number) { const c = A(o, this.accent), d = "M20 116 A96 96 0 0 1 212 116"; return `<div class="w" style="width:${w}px"><div class="box"><svg viewBox="0 0 232 124"><path d="${d}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12" stroke-linecap="round"/><path class="pg" d="${d}" pathLength="100" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="v"><b><span class="n">0</span><small>${esc(det(o, ["GB"], 0))}</small></b><span class="lb">${esc(det(o, ["", "of 256 GB used"], 1))}</span></div></div><div class="ax"><span>0</span><span>256</span></div></div>`; },
-      update(r: ShadowRoot, v: number) { const g = r.querySelector<SVGElement>(".pg")!; g.setAttribute("stroke-dashoffset", String(Math.max(0, 100 - v) + .001)); g.style.opacity = String(v < .4 ? 0 : 1); r.querySelector(".n")!.textContent = String(Math.round(v * 2.56)); },
+      html(o: ProgressOptions, w: number) { const c = A(o, this.accent), d = "M20 116 A96 96 0 0 1 212 116"; return `<div class="w" style="width:${w}px"><div class="box"><svg viewBox="0 0 232 124"><path d="${d}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12" stroke-linecap="round"/><path class="pg" d="${d}" pathLength="100" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="v"><b dir="ltr"><span class="n">0</span><small>${esc(det(o, ["%"], 0))}</small></b><span class="lb">${esc(det(o, ["", "of 100% used"], 1))}</span></div></div><div class="ax" dir="ltr"><span class="ax-min">0%</span><span class="ax-max">100%</span></div></div>`; },
+      update(r: ShadowRoot, v: number) {
+        const host = r.host as HTMLElement | null;
+        const isPaused = Boolean(host?.hasAttribute("paused"));
+        const rawVal = host?.getAttribute("value");
+        const target = isPaused && rawVal != null && rawVal !== "" ? cl(+rawVal, 0, 100) : v;
+        const isRtl = host?.getAttribute("dir") === "rtl" || r.querySelector(".w")?.getAttribute("dir") === "rtl";
+        const pct = Math.max(0, Math.min(100, Math.round(target)));
+        const g = r.querySelector<SVGElement>(".pg")!;
+        g.setAttribute("stroke-dashoffset", String(Math.max(0, 100 - target) + .001));
+        g.style.opacity = String(target < .4 ? 0 : 1);
+        r.querySelector(".n")!.textContent = isRtl ? pct.toLocaleString("fa-IR") : String(pct);
+        const minEl = r.querySelector(".ax-min");
+        const maxEl = r.querySelector(".ax-max");
+        if (minEl) minEl.textContent = isRtl ? `${(0).toLocaleString("fa-IR")}٪` : "0%";
+        if (maxEl) maxEl.textContent = isRtl ? `${(100).toLocaleString("fa-IR")}٪` : "100%";
+      },
     },
   };
 

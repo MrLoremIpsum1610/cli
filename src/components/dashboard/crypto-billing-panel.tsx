@@ -12,6 +12,10 @@ import {
   Terminal,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  copyToClipboard,
+  formatDashboardDate,
+} from "@/components/dashboard/utils";
 import { QuixProgress, QuixToggle } from "@/components/vendor/quix";
 import type { SerializedCryptoInvoice } from "@/lib/crypto-billing";
 import type { Dictionary, Direction, Locale } from "@/lib/i18n";
@@ -112,17 +116,6 @@ function UsdcMark() {
   );
 }
 
-function formatUtcDate(locale: Locale, isoString: string): string {
-  const date = new Date(isoString);
-  const tag = locale === "fa" ? "fa-IR-u-ca-persian" : "en-US";
-  return new Intl.DateTimeFormat(tag, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
-
 export function CryptoBillingPanel({
   locale,
   dir,
@@ -212,31 +205,7 @@ export function CryptoBillingPanel({
     planNames[currentPlan as keyof typeof planNames] ?? currentPlan;
 
   async function handleCopyValue(field: CopiedField, value: string) {
-    let succeeded = false;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(value);
-        succeeded = true;
-      }
-    } catch {
-      succeeded = false;
-    }
-
-    if (!succeeded) {
-      try {
-        const textarea = document.createElement("textarea");
-        textarea.value = value;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        succeeded = document.execCommand("copy");
-        document.body.removeChild(textarea);
-      } catch {
-        succeeded = false;
-      }
-    }
+    const succeeded = await copyToClipboard(value);
 
     if (!succeeded) {
       toast.error(copy.settlement.copyError);
@@ -352,7 +321,7 @@ export function CryptoBillingPanel({
 
   return (
     <div dir={dir} className="space-y-6">
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-2xl border border-white/10 bg-[#121215] p-5 text-start">
           <p className="text-xs text-zinc-400">{copy.summary.currentPlanLabel}</p>
           <p className="mt-2">
@@ -504,7 +473,7 @@ export function CryptoBillingPanel({
               aria-labelledby={assetGroupId}
               className="grid grid-cols-1 gap-3 sm:grid-cols-2"
             >
-              {ASSET_OPTIONS.map(({ asset, network }) => {
+              {ASSET_OPTIONS.map(({ asset }) => {
                 const isSelected = selectedAsset === asset;
                 const assetLabel =
                   asset === "USDT"
@@ -542,9 +511,7 @@ export function CryptoBillingPanel({
                           {assetLabel} · {networkLabel}
                         </bdi>
                       </p>
-                      <p className="text-xs text-zinc-400">
-                        {note} ({network})
-                      </p>
+                      <p className="text-xs text-zinc-400">{note}</p>
                     </div>
                   </button>
                 );
@@ -627,7 +594,7 @@ export function CryptoBillingPanel({
               </p>
             </div>
           ) : (
-            <div className="space-y-5">
+            <div className="min-w-0 w-full space-y-5">
               <div className="w-full min-w-0 overflow-x-auto rounded-xl border border-white/10 bg-[#09090b] p-3.5">
                 <QuixProgress
                   type="step-segments"
@@ -650,7 +617,7 @@ export function CryptoBillingPanel({
                 />
               </div>
 
-              <div className="space-y-3 rounded-xl border border-white/10 bg-[#09090b] p-4 text-start">
+              <div className="min-w-0 w-full space-y-3 rounded-xl border border-white/10 bg-[#09090b] p-4 text-start">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="rounded-lg border border-white/10 bg-[#121215] p-3">
                     <p className="text-xs text-zinc-400">
@@ -682,14 +649,14 @@ export function CryptoBillingPanel({
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="min-w-0 w-full space-y-1.5">
                   <p className="text-xs text-zinc-400">
                     {copy.settlement.invoiceCodeLabel}
                   </p>
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <div className="flex min-w-0 w-full flex-col gap-2 sm:flex-row sm:items-center">
                     <code
                       dir="ltr"
-                      className="block min-w-0 flex-1 overflow-x-auto rounded-lg border border-white/10 bg-[#121215] px-3 py-2.5 font-mono text-xs text-zinc-100 select-all"
+                      className="block w-full max-w-full min-w-0 overflow-x-auto rounded-lg border border-white/10 bg-[#121215] px-3 py-2.5 font-mono text-xs text-zinc-100 select-all sm:flex-1"
                     >
                       {activeInvoice.invoiceCode}
                     </code>
@@ -720,14 +687,14 @@ export function CryptoBillingPanel({
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="min-w-0 w-full space-y-1.5">
                   <p className="text-xs text-zinc-400">
                     {copy.settlement.addressLabel}
                   </p>
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <div className="flex min-w-0 w-full flex-col gap-2 sm:flex-row sm:items-center">
                     <code
                       dir="ltr"
-                      className="block min-w-0 flex-1 overflow-x-auto rounded-lg border border-white/10 bg-[#121215] px-3 py-2.5 font-mono text-xs text-sky-200 select-all"
+                      className="block w-full max-w-full min-w-0 overflow-x-auto rounded-lg border border-white/10 bg-[#121215] px-3 py-2.5 font-mono text-xs text-sky-200 select-all sm:flex-1"
                     >
                       {activeInvoice.depositAddress}
                     </code>
@@ -761,15 +728,15 @@ export function CryptoBillingPanel({
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="min-w-0 w-full space-y-1.5">
                   <p className="text-xs text-zinc-400">
                     {copy.settlement.txHashLabel}
                   </p>
                   {activeInvoice.status === "CONFIRMED" && activeInvoice.txHash ? (
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <div className="flex min-w-0 w-full flex-col gap-2 sm:flex-row sm:items-center">
                       <code
                         dir="ltr"
-                        className="block min-w-0 flex-1 overflow-x-auto rounded-lg border border-emerald-500/30 bg-[#121215] px-3 py-2.5 font-mono text-xs text-emerald-200 select-all"
+                        className="block w-full max-w-full min-w-0 overflow-x-auto rounded-lg border border-emerald-500/30 bg-[#121215] px-3 py-2.5 font-mono text-xs text-emerald-200 select-all sm:flex-1"
                       >
                         {activeInvoice.txHash}
                       </code>
@@ -823,7 +790,7 @@ export function CryptoBillingPanel({
                       </p>
                     </div>
 
-                    <div className="shrink-0">
+                    <div className="inline-flex min-h-11 shrink-0 items-center">
                       <QuixToggle
                         type="arrow-swipe"
                         color="#10b981"
@@ -880,36 +847,57 @@ export function CryptoBillingPanel({
           aria-describedby={hintId}
           className="min-w-0 w-full overflow-x-auto rounded-xl border border-white/10 bg-[#09090b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100"
         >
-          <table className="w-full min-w-[700px] border-collapse text-start text-sm lg:min-w-full">
+          <table className="w-full min-w-[700px] border-separate border-spacing-0 text-start text-sm lg:min-w-full">
             <caption id={captionId} className="sr-only">
               {copy.history.caption}
             </caption>
             <thead>
-              <tr className="border-b border-white/10 bg-[#121215]/70 text-xs font-medium text-zinc-400">
-                <th scope="col" className="px-4 py-3 text-start font-medium">
+              <tr className="text-xs font-medium text-zinc-400">
+                <th
+                  scope="col"
+                  className="sticky top-0 start-0 z-30 border-b border-white/10 bg-[#121215] px-4 py-3 text-start font-medium"
+                >
                   {copy.history.colCode}
                 </th>
-                <th scope="col" className="px-4 py-3 text-start font-medium">
+                <th
+                  scope="col"
+                  className="sticky top-0 z-20 border-b border-white/10 bg-[#121215] px-4 py-3 text-start font-medium"
+                >
                   {copy.history.colPlan}
                 </th>
-                <th scope="col" className="px-4 py-3 text-start font-medium">
+                <th
+                  scope="col"
+                  className="sticky top-0 z-20 border-b border-white/10 bg-[#121215] px-4 py-3 text-start font-medium"
+                >
                   {copy.history.colAmount}
                 </th>
-                <th scope="col" className="px-4 py-3 text-start font-medium">
+                <th
+                  scope="col"
+                  className="sticky top-0 z-20 border-b border-white/10 bg-[#121215] px-4 py-3 text-start font-medium"
+                >
                   {copy.history.colAssetNetwork}
                 </th>
-                <th scope="col" className="px-4 py-3 text-start font-medium">
+                <th
+                  scope="col"
+                  className="sticky top-0 z-20 border-b border-white/10 bg-[#121215] px-4 py-3 text-start font-medium"
+                >
                   {copy.history.colStatus}
                 </th>
-                <th scope="col" className="px-4 py-3 text-start font-medium">
+                <th
+                  scope="col"
+                  className="sticky top-0 z-20 border-b border-white/10 bg-[#121215] px-4 py-3 text-start font-medium"
+                >
                   {copy.history.colDate}
                 </th>
-                <th scope="col" className="px-4 py-3 text-end font-medium">
+                <th
+                  scope="col"
+                  className="sticky top-0 z-20 border-b border-white/10 bg-[#121215] px-4 py-3 text-end font-medium"
+                >
                   {copy.history.colAction}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="[&>tr:not(:last-child)>*]:border-b [&>tr:not(:last-child)>*]:border-white/10">
               {invoices.length === 0 ? (
                 <tr>
                   <td
@@ -934,13 +922,18 @@ export function CryptoBillingPanel({
                     <tr
                       key={invoice.id}
                       className={cn(
-                        "transition-colors hover:bg-white/[0.02]",
+                        "group transition-colors hover:bg-white/[0.02]",
                         isActiveRow && "bg-sky-500/[0.07]"
                       )}
                     >
                       <th
                         scope="row"
-                        className="px-4 py-3.5 text-start font-normal align-middle"
+                        className={cn(
+                          "sticky start-0 z-10 px-4 py-3.5 text-start font-normal align-middle transition-colors",
+                          isActiveRow
+                            ? "bg-[#0d1724]"
+                            : "bg-[#09090b] group-hover:bg-[#101014]"
+                        )}
                       >
                         <bdi
                           dir="ltr"
@@ -985,7 +978,7 @@ export function CryptoBillingPanel({
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-xs text-zinc-300 align-middle">
-                        {formatUtcDate(locale, invoice.createdAt)}
+                        {formatDashboardDate(locale, invoice.createdAt, "full")}
                       </td>
                       <td className="px-4 py-3.5 text-end align-middle">
                         <button

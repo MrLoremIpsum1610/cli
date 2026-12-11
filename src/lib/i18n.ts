@@ -378,6 +378,7 @@ export interface Dictionary {
       sparkLatencyLabel: string;
       sparkRequestsLabel: string;
       sparkLatestPrefix: string;
+      sparkLatestEmpty: string;
       sparklineMessages: {
         inspect: string;
         sample: string;
@@ -389,6 +390,7 @@ export interface Dictionary {
       chartTitle: string;
       chartSubtitle: string;
       chartEmptyHint: string;
+      chartEmptyCta: string;
       metricTokens: string;
       metricRequests: string;
       tokensSeriesName: string;
@@ -417,8 +419,12 @@ export interface Dictionary {
       upgradeCta: string;
       endpointsTitle: string;
       endpointsSubtitle: string;
-      endpointsChartSubtitle: string;
       endpointsTotalLabel: string;
+      endpointsCenterShareSuffix: string;
+      endpointsTableCaption: string;
+      endpointsColEndpoint: string;
+      endpointsColShare: string;
+      endpointsColTokens: string;
       endpointsEmpty: string;
       endpointsCountSuffix: string;
     };
@@ -989,6 +995,7 @@ const dictionaries: Record<Locale, Dictionary> = {
         sparkLatencyLabel: "روند ۱۴ روزه تاخیر",
         sparkRequestsLabel: "روند ۱۴ روزه درخواست‌ها",
         sparkLatestPrefix: "آخرین روز:",
+        sparkLatestEmpty: "بدون داده",
         sparklineMessages: {
           inspect: "{label}: بررسی نمونه‌ها",
           sample: "نمونه {index}",
@@ -1000,6 +1007,7 @@ const dictionaries: Record<Locale, Dictionary> = {
         chartTitle: "مصرف ۱۴ روز اخیر",
         chartSubtitle: "نمای روزانه مصرف توکن و تعداد درخواست‌های ثبت‌شده روی API.",
         chartEmptyHint: "هنوز درخواستی ثبت نشده است؛ پس از اولین فراخوانی API نمودار پر می‌شود.",
+        chartEmptyCta: "مدیریت و ساخت کلید API",
         metricTokens: "توکن‌ها",
         metricRequests: "درخواست‌ها",
         tokensSeriesName: "توکن مصرفی",
@@ -1028,8 +1036,12 @@ const dictionaries: Record<Locale, Dictionary> = {
         upgradeCta: "مدیریت و ارتقا با رمزارز",
         endpointsTitle: "توزیع مصرف بر اساس مسیر API",
         endpointsSubtitle: "سهم هر مسیر از مجموع توکن‌های مصرف‌شده",
-        endpointsChartSubtitle: "سهم هر مسیر",
         endpointsTotalLabel: "مجموع مصرف",
+        endpointsCenterShareSuffix: "از ترافیک",
+        endpointsTableCaption: "تفکیک مصرف توکن بر اساس مسیر API",
+        endpointsColEndpoint: "مسیر",
+        endpointsColShare: "سهم",
+        endpointsColTokens: "توکن",
         endpointsEmpty: "هنوز ترافیکی برای تفکیک مسیرهای API ثبت نشده است.",
         endpointsCountSuffix: "توکن",
       },
@@ -1046,7 +1058,7 @@ const dictionaries: Record<Locale, Dictionary> = {
         submittingButton: "در حال صدور...",
         createSuccess: "کلید API جدید ساخته شد.",
         createError: "خطا در ساخت کلید API. دوباره تلاش کنید.",
-        revealTitle: "کلید جدید آماده است — همین حالا ذخیره کنید",
+        revealTitle: "کلید جدید آماده است؛ همین حالا ذخیره کنید",
         revealWarning: "این مقدار کامل به دلایل امنیتی دیگر نمایش داده نخواهد شد.",
         copyButton: "کپی کلید",
         copiedButton: "کپی شد",
@@ -1604,6 +1616,7 @@ const dictionaries: Record<Locale, Dictionary> = {
         sparkLatencyLabel: "14-day latency trend",
         sparkRequestsLabel: "14-day request trend",
         sparkLatestPrefix: "Latest day:",
+        sparkLatestEmpty: "No sample",
         sparklineMessages: {
           inspect: "{label}: inspect samples",
           sample: "Sample {index}",
@@ -1615,6 +1628,7 @@ const dictionaries: Record<Locale, Dictionary> = {
         chartTitle: "14-Day Consumption",
         chartSubtitle: "Daily token throughput and logged request volume across your API keys.",
         chartEmptyHint: "No API traffic recorded yet. Requests appear here after your first call.",
+        chartEmptyCta: "Create an API Key",
         metricTokens: "Tokens",
         metricRequests: "Requests",
         tokensSeriesName: "Tokens used",
@@ -1643,8 +1657,12 @@ const dictionaries: Record<Locale, Dictionary> = {
         upgradeCta: "Upgrade with Crypto",
         endpointsTitle: "Usage by Endpoint",
         endpointsSubtitle: "Token distribution across invoked routes",
-        endpointsChartSubtitle: "Share by route",
         endpointsTotalLabel: "Total logged",
+        endpointsCenterShareSuffix: "of traffic",
+        endpointsTableCaption: "Token usage breakdown by API endpoint",
+        endpointsColEndpoint: "Endpoint",
+        endpointsColShare: "Share",
+        endpointsColTokens: "Tokens",
         endpointsEmpty: "No endpoint requests logged yet to compute route breakdown.",
         endpointsCountSuffix: "tokens",
       },
@@ -1661,7 +1679,7 @@ const dictionaries: Record<Locale, Dictionary> = {
         submittingButton: "Generating...",
         createSuccess: "Scoped API key generated.",
         createError: "Unable to create API key. Please try again.",
-        revealTitle: "Key Created — Copy Now",
+        revealTitle: "Key Created: Copy Now",
         revealWarning: "For security, this secret value will not be shown again after you leave or dismiss.",
         copyButton: "Copy key",
         copiedButton: "Copied",

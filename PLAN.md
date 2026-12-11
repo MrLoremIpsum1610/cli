@@ -359,15 +359,64 @@ Run BOTH commands and confirm zero errors:
 
 Stop immediately after verification and output ONLY the exact 4-line report specified in `AGENTS.md` §5.
 
-## TASK 4.4: Phase 4 User Dashboard & Billing Anti-Slop, RTL/Bidi & Mobile Audit
+Execute **TASK 4.4 (Step 1 — AUDIT ONLY, NO FILE EDITS)**: Phase 4 User Dashboard & Crypto Billing Anti-Slop, Modern Web, RTL/Bidi & Mobile Audit.
 
-> 🚦 **MANAGED CUSTOM SKILL GATE:**
-> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md`, `.agents/skills/antislop-copywriting/SKILL.md`, `.agents/skills/antislop-layoutmobile/SKILL.md`, `.agents/skills/antislop-code/SKILL.md`
-> - **DISABLED SKILLS:** `stageshow`, `antislop-pixel`
-> - **SKILL TRANSITION:** Start a FRESH chat. Automatically use **Mode 2 (AFTER)** — output prioritized numbered findings list for Phase 4 files ONLY, and wait for user approval before editing.
+### SESSION & SKILL DIRECTIVES (STRICT)
+- **antislop mode:** Explicit session override -> use **Mode 2 (AFTER)** immediately without asking the mode question. Because this step is strictly READ-ONLY, place `antislop active: after (session override).` ONLY at the very start of your final answer (never in progress messages).
+- **Active Managed Custom Skills (LOAD ALL OF THESE):**
+  1. `.agents/skills/antislop/SKILL.md` (Core filter & rules R-01..R-40)
+  2. `.agents/skills/antislop-ui/SKILL.md`
+  3. `.agents/skills/antislop-copywriting/SKILL.md`
+  4. `.agents/skills/antislop-layoutmobile/SKILL.md`
+  5. `.agents/skills/antislop-code/SKILL.md`
+  6. `~/.agents/skills/modern-web-guidance` (Architect override: ENABLED for this audit)
+- **Disabled Skills:** Do NOT load `stageshow`, `antislop-pixel`, or any global duplicate of `antislop*`.
+- **STRICT READ-ONLY LOCK FOR STEP 1:**
+  - Do NOT edit, create, or delete ANY file yet.
+  - Do NOT run `npm install`.
+  - Do NOT read or touch `src/components/vendor/**` (strictly read-only vault; consult `VENDOR_INDEX.md` only).
 
-### Allowed Scope
-- EDIT ONLY (after user approval): `src/components/dashboard/**`, `src/app/[locale]/dashboard/**`, `src/lib/i18n.ts`
+### AUDIT SCOPE (INSPECT ONLY THESE PHASE 4 FILES)
+1. `src/app/[locale]/dashboard/page.tsx`
+2. `src/app/[locale]/dashboard/billing/page.tsx`
+3. `src/components/dashboard/dashboard-shell.tsx`
+4. `src/components/dashboard/usage-overview.tsx`
+5. `src/components/dashboard/api-keys-panel.tsx`
+6. `src/components/dashboard/crypto-billing-panel.tsx`
+7. `src/lib/i18n.ts` (ONLY the `dashboard` namespace in both `fa` and `en`)
 
-### Verification
-- Run `npm run typecheck` AND `npm run build`. Both must PASS.
+### MANDATORY ARCHITECT REVIEW POINTS (MUST INSPECT & INCLUDE IN FINDINGS)
+In addition to your full audit across all active skills, explicitly inspect and grade these known defects observed in live browser review (`/fa/dashboard` and `/fa/dashboard/billing`):
+
+1. **AI-Slop KPI Icon Boxes & Header Eyebrow Badges (`R-04`, `R-09`, `R-14`, `R-20`):**
+   - In `usage-overview.tsx`, the 3 identical KPI cards use rounded colored icon squares (including a blue square with the generic `Zap` lightning icon — textbook AI-slop signature).
+   - In `dashboard-shell.tsx`, the row of pill/box badges stacked above `<h1>` (including the blue `فضای کاری API` badge) duplicates heading context (`R-09`).
+   - Propose replacing these with clean typographic hierarchy / architectural dividers (no generic `Zap` icon boxes, no decorative eyebrow pill stack above `<h1>`).
+
+2. **Endpoint Distribution Doughnut Chart Quality & Duplication (`usage-overview.tsx` — `R-05`, `R-20`, `R-25`, `C-3`):**
+   - The `QuixChart` (`type="spend-doughnut"`) renders uneven, sharp/stepped slice edges where the primary arc meets adjacent arcs, creates a nested double-card layout, duplicates the chart title and legend right next to the custom list, and displays English numerals (`51%`) inside the canvas next to Persian numerals (`۵۱٪`).
+   - Because `src/components/vendor/**` is READ-ONLY, propose replacing this specific `QuixChart` instance inside `usage-overview.tsx` with a crisp, single-surface responsive SVG (or `recharts`) donut with uniform ring thickness, clean slice separation (`padAngle`), smooth anti-aliased rendering, localized Persian/English digits, and one unified legend.
+
+3. **Zero-Data / Empty States & Em Dash Violations (`R-02`, `R-27`):**
+   - Check every em dash (`—`) in Phase 4 JSX and `i18n.ts` (including `usage-overview.tsx` sparkline fallback `—` and `fa.dashboard.keys.revealTitle`). Flag as **HIGH** (`R-02` Hard Gate).
+   - Inspect zero-usage state on `/fa/dashboard`: the empty `LineChart` currently renders meaningless `0.5` / `1` axis ticks instead of a real empty state with a clear next action, and the Latency KPI card misaligns vertically when sparkline data is empty.
+
+4. **Persian RTL, Typography & Bidi Hygiene (`R-03`, `R-06`, `modern-web-guidance`):**
+   - Flag any `tracking-tight`, `tracking-wide`, `tracking-wider`, or `font-mono` applied to Persian text across all Phase 4 components (headings must apply `tracking-tight` conditionally for `locale === "en"` only).
+   - Verify every mixed technical token (`USDT`, `USDC`, `TRC-20`, `ERC-20`, `invoiceCode`, `depositAddress`, `txHash`, `nx_live_...`, emails, `$49`, `$199`, API endpoint paths) is isolated in `<bdi dir="ltr">` or `<code dir="ltr">`.
+   - Verify `QuixProgress` (`step-segments` / `half-arc`) and `QuixToggle` (`power-gradient` / `arrow-swipe`) respect `dir`, compact `size`, controlled `checked` + `onChange`, and `prefers-reduced-motion`.
+
+5. **Visual Focal Point, Mobile `375px`, Accessibility & Copy (`R-03`, `R-15`, `R-16`, `R-25`, `R-26`, `R-32`, `R-39`, `modern-web-guidance`, `antislop-code`):**
+   - Check competing solid white buttons between Navbar and `DashboardShell` active tab.
+   - Check `crypto-billing-panel.tsx` and `billing/page.tsx` end-to-end for mobile overflow at `375px`, tap targets (`min-h-11`), keyboard focus rings, contrast, natural Persian copy, and `antislop-code` comment hygiene.
+
+### REQUIRED OUTPUT FORMAT (STOP AFTER THIS LIST)
+Output a single prioritized numbered findings list grouped by severity:
+- **HIGH** (Hard Gate rules, broken RTL/Bidi, `R-02` em dashes, `R-27` missing states, `R-03` mobile overflow, `R-39` a11y)
+- **MEDIUM** (Purpose-Gate / AI-slop visuals, KPI icon boxes, doughnut chart quality/duplication, focal point, `modern-web-guidance` upgrades)
+- **LOW** (Quality Locks, micro-copy polish, code comments)
+
+For each numbered item include ONLY:
+`N. [HIGH|MEDIUM|LOW] (Rule ID / Skill) — path/to/file.tsx: concise 1-line defect + 1-line exact fix.`
+
+Do NOT modify any files. End by asking which item numbers are approved to fix, and STOP.

@@ -2,6 +2,7 @@ node_modules/
 .next/
 .env
 .env.local
+.env.example
 *.db
 *.db-journal
 DEBUG.md
@@ -15,3 +16,5 @@ setup.bat
 .claude/
 .vercel
 .env*
+repomix-output.md
+v.bat

@@ -4,6 +4,10 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, Copy, KeyRound, Plus, Shield, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import {
+  copyToClipboard,
+  formatDashboardDate,
+} from "@/components/dashboard/utils";
 import { QuixToggle } from "@/components/vendor/quix";
 import type { SafeApiKeyRecord } from "@/lib/crypto-billing";
 import type { Dictionary, Direction, Locale } from "@/lib/i18n";
@@ -29,17 +33,6 @@ const SCOPE_BADGE_STYLES: Record<string, string> = {
   AUDIT: "border-amber-500/30 bg-amber-500/10 text-amber-300",
   READ_ONLY: "border-white/15 bg-white/5 text-zinc-300",
 };
-
-function formatTimestamp(locale: Locale, isoString: string): string {
-  const date = new Date(isoString);
-  const tag = locale === "fa" ? "fa-IR-u-ca-persian" : "en-US";
-  return new Intl.DateTimeFormat(tag, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
 
 export function ApiKeysPanel({
   locale,
@@ -170,32 +163,7 @@ export function ApiKeysPanel({
   async function handleCopyKey() {
     if (!revealedKey) return;
 
-    let succeeded = false;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(revealedKey.plaintextKey);
-        succeeded = true;
-      }
-    } catch {
-      succeeded = false;
-    }
-
-    if (!succeeded) {
-      try {
-        const area = document.createElement("textarea");
-        area.value = revealedKey.plaintextKey;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        succeeded = document.execCommand("copy");
-        document.body.removeChild(area);
-      } catch {
-        succeeded = false;
-      }
-    }
-
+    const succeeded = await copyToClipboard(revealedKey.plaintextKey);
     if (!succeeded) {
       toast.error(copy.copyError);
       return;
@@ -292,15 +260,19 @@ export function ApiKeysPanel({
 
   return (
     <section
+      id="api-keys-section"
       aria-labelledby={sectionTitleId}
-      className="rounded-2xl border border-white/10 bg-[#121215] p-5 sm:p-6"
+      className="min-w-0 scroll-mt-20 rounded-2xl border border-white/10 bg-[#121215] p-5 sm:p-6"
     >
       <div className="mb-6 flex flex-col gap-1 border-b border-white/10 pb-5 text-start">
         <div className="flex items-center gap-2">
           <KeyRound className="size-4 text-sky-400" aria-hidden="true" />
           <h2
             id={sectionTitleId}
-            className="text-lg font-semibold tracking-tight text-zinc-100"
+            className={cn(
+              "text-lg font-semibold text-zinc-100",
+              locale === "en" && "tracking-tight"
+            )}
           >
             {copy.title}
           </h2>
@@ -323,7 +295,7 @@ export function ApiKeysPanel({
           {copy.formTitle}
         </h3>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:items-start">
           <div className="space-y-1.5 lg:col-span-5">
             <label
               htmlFor={nameInputId}
@@ -379,7 +351,11 @@ export function ApiKeysPanel({
               className="min-h-11 w-full cursor-pointer rounded-lg border border-white/15 bg-[#121215] px-3 text-sm text-zinc-100 transition-colors focus-visible:border-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
             >
               {API_KEY_SCOPES.map((itemScope) => (
-                <option key={itemScope} value={itemScope}>
+                <option
+                  key={itemScope}
+                  value={itemScope}
+                  className="bg-[#121215] text-zinc-100"
+                >
                   {copy.scopes[itemScope].label}
                 </option>
               ))}
@@ -389,7 +365,7 @@ export function ApiKeysPanel({
             </p>
           </div>
 
-          <div className="lg:col-span-3 lg:pt-[22px]">
+          <div className="md:col-span-2 lg:col-span-3 lg:pt-[22px]">
             <button
               type="submit"
               disabled={isCreating}
@@ -413,7 +389,7 @@ export function ApiKeysPanel({
         <div
           role="region"
           aria-labelledby={revealTitleId}
-          className="mb-6 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 sm:p-5"
+          className="mb-6 min-w-0 w-full rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 sm:p-5"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 space-y-1 text-start">
@@ -441,10 +417,10 @@ export function ApiKeysPanel({
             </button>
           </div>
 
-          <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="mt-3 flex min-w-0 w-full flex-col gap-2.5 sm:flex-row sm:items-center">
             <code
               dir="ltr"
-              className="block min-w-0 flex-1 overflow-x-auto rounded-lg border border-emerald-400/30 bg-[#09090b] px-3.5 py-2.5 font-mono text-xs text-emerald-200 select-all sm:text-sm"
+              className="block w-full max-w-full min-w-0 overflow-x-auto rounded-lg border border-emerald-400/30 bg-[#09090b] px-3.5 py-2.5 font-mono text-xs text-emerald-200 select-all sm:flex-1 sm:text-sm"
             >
               {revealedKey.plaintextKey}
             </code>
@@ -544,7 +520,7 @@ export function ApiKeysPanel({
                       <span>
                         {copy.createdLabel}{" "}
                         <span className="text-zinc-300">
-                          {formatTimestamp(locale, apiKey.createdAt)}
+                          {formatDashboardDate(locale, apiKey.createdAt, "full")}
                         </span>
                       </span>
 
@@ -552,7 +528,7 @@ export function ApiKeysPanel({
                         {copy.lastUsedLabel}{" "}
                         <span className="text-zinc-300">
                           {apiKey.lastUsedAt
-                            ? formatTimestamp(locale, apiKey.lastUsedAt)
+                            ? formatDashboardDate(locale, apiKey.lastUsedAt, "full")
                             : copy.neverUsed}
                         </span>
                       </span>
@@ -563,19 +539,21 @@ export function ApiKeysPanel({
                     dir={dir}
                     className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 sm:justify-end sm:border-t-0 sm:pt-0"
                   >
-                    <QuixToggle
-                      type="power-gradient"
-                      color="#10B981"
-                      size={68}
-                      checked={apiKey.isActive}
-                      onChange={(nextChecked) =>
-                        void handleToggleKey(apiKey, nextChecked)
-                      }
-                      disabled={isBusy}
-                      ariaBusy={isBusy}
-                      paused={prefersReducedMotion}
-                      ariaLabel={`${copy.toggleAriaPrefix} ${apiKey.name}`}
-                    />
+                    <div className="inline-flex min-h-11 items-center">
+                      <QuixToggle
+                        type="power-gradient"
+                        color="#10B981"
+                        size={68}
+                        checked={apiKey.isActive}
+                        onChange={(nextChecked) =>
+                          void handleToggleKey(apiKey, nextChecked)
+                        }
+                        disabled={isBusy}
+                        ariaBusy={isBusy}
+                        paused={prefersReducedMotion}
+                        ariaLabel={`${copy.toggleAriaPrefix} ${apiKey.name}`}
+                      />
+                    </div>
 
                     {isConfirming ? (
                       <div className="flex items-center gap-2">
