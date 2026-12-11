@@ -5,9 +5,9 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { Coins, KeyRound } from "lucide-react";
 import { LineChart } from "@/components/charts/line-chart";
 import { Sparkline } from "@/components/charts/sparkline";
+import { useDashboardWorkspace } from "@/components/dashboard/dashboard-workspace-context";
 import { formatDashboardDate } from "@/components/dashboard/utils";
 import { QuixProgress } from "@/components/vendor/quix";
-import type { UserDashboardOverview } from "@/lib/crypto-billing";
 import { LocaleProvider } from "@/lib/beui-i18n";
 import {
   splitBidiRuns,
@@ -45,17 +45,12 @@ interface UsageOverviewProps {
   locale: Locale;
   dir: Direction;
   copy: Dictionary["dashboard"]["usage"];
-  overview: UserDashboardOverview;
 }
 
 type ConsumptionMetric = "tokens" | "requests";
 
-export function UsageOverview({
-  locale,
-  dir,
-  copy,
-  overview,
-}: UsageOverviewProps) {
+export function UsageOverview({ locale, dir, copy }: UsageOverviewProps) {
+  const { overview } = useDashboardWorkspace();
   const [metric, setMetric] = useState<ConsumptionMetric>("tokens");
   const [selectedEndpoint, setSelectedEndpoint] = useState<string | null>(null);
   const [hoveredEndpoint, setHoveredEndpoint] = useState<string | null>(null);

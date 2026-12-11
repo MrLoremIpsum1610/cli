@@ -420,3 +420,177 @@ For each numbered item include ONLY:
 `N. [HIGH|MEDIUM|LOW] (Rule ID / Skill) — path/to/file.tsx: concise 1-line defect + 1-line exact fix.`
 
 Do NOT modify any files. End by asking which item numbers are approved to fix, and STOP.
+
+Execute ONLY **TASK 4.4b: Zero-Latency Dashboard Tab Switching & Neon Query Deduplication**.
+
+### SESSION & SKILL DIRECTIVES (STRICT)
+- **Active Managed Custom Skills:** NONE (pure Next.js App Router architecture, React `cache`, Prisma query deduplication, and shared client workspace context).
+- **Disabled Skills:** Do NOT load `antislop*`, `stageshow`, or `modern-web-guidance`.
+- **Hard Rules:**
+  - NEVER run `npm install`.
+  - NEVER read or edit `src/components/vendor/**`.
+  - Preserve ALL existing RTL/Bidi rules, zero em dashes (`—`), dark palette (`#09090b` / `#121215`), and accessibility attributes.
+  - NEVER expose `passwordHash` or `keyHash` in context or client props.
+
+### ALLOWED SCOPE (ONLY THESE FILES)
+- **EDIT:** `src/lib/auth.ts`
+- **EDIT:** `src/lib/crypto-billing.ts`
+- **CREATE:** `src/components/dashboard/dashboard-workspace-context.tsx`
+- **CREATE:** `src/app/[locale]/dashboard/layout.tsx`
+- **CREATE:** `src/app/[locale]/dashboard/loading.tsx`
+- **EDIT:** `src/components/dashboard/dashboard-shell.tsx`
+- **EDIT:** `src/app/[locale]/dashboard/page.tsx`
+- **EDIT:** `src/app/[locale]/dashboard/billing/page.tsx`
+- **EDIT:** `src/components/dashboard/usage-overview.tsx`
+- **EDIT:** `src/components/dashboard/api-keys-panel.tsx`
+- **EDIT:** `src/components/dashboard/crypto-billing-panel.tsx`
+
+### EXACT ARCHITECTURAL IMPLEMENTATION SPEC
+
+#### 1. Deduplicate Per-Request Auth Lookup (`src/lib/auth.ts`)
+- Import `{ cache } from "react"`.
+- Wrap `getCurrentUser` with `cache(async (): Promise<SafeUser | null> => { ... })` so `src/app/[locale]/layout.tsx` and `src/app/[locale]/dashboard/layout.tsx` execute at most **ONE** `prisma.user.findUnique` per HTTP request.
+
+#### 2. Single Round-Trip Workspace Loader (`src/lib/crypto-billing.ts`)
+- Keep `getUserDashboardOverview(userId: string)` exported and fully backward-compatible for `GET /api/dashboard/overview`.
+- Add and export `UserWorkspaceBundle` and `getUserWorkspaceBundle(user: SafeUser): Promise<UserWorkspaceBundle>`:
+  - Do **NOT** query `prisma.user.findUnique` again (use the passed `user: SafeUser`).
+  - Run **ONE** `Promise.all` with ONLY 3 parallel indexed queries:
+    1. `prisma.usageLog.findMany({ where: { userId: user.id, createdAt: { gte: windowStart } }, select: { endpoint: true, tokens: true, latencyMs: true, createdAt: true }, orderBy: { createdAt: "asc" } })`
+    2. `prisma.apiKey.findMany({ where: { userId: user.id }, select: SAFE_API_KEY_SELECT, orderBy: { createdAt: "desc" } })`
+    3. `prisma.cryptoInvoice.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 25 })`
+  - Compute `activeApiKeys` (`keys.filter((k) => k.isActive).length`) and `totalApiKeys` (`keys.length`) in memory instead of running 2 extra `prisma.apiKey.count` queries.
+  - Reuse the exact same aggregation logic to return `{ overview: UserDashboardOverview, keys: SafeApiKeyRecord[], invoices: SerializedCryptoInvoice[] }`.
+
+#### 3. Shared Workspace Context (`src/components/dashboard/dashboard-workspace-context.tsx` — `'use client'`)
+- Export `DashboardWorkspaceProvider` and `useDashboardWorkspace()`.
+- Props:
+  - `initialOverview: UserDashboardOverview`
+  - `initialKeys: SafeApiKeyRecord[]`
+  - `initialInvoices: SerializedCryptoInvoice[]`
+  - `allowWebhookSimulation: boolean`
+  - `children: ReactNode`
+- Maintain reactive client state for `userPlan` / `tokenQuota` / `tokensUsed`, `keys`, and `invoices`, syncing cleanly via `useEffect` whenever fresh server props arrive (e.g. after `router.refresh()`).
+- Derive live `overview` in `useMemo` from `initialOverview`, live `keys` counts (`activeApiKeys`, `totalApiKeys`), live `userPlan` / `tokenQuota` / `usagePct`, and live `invoices` (`recentInvoices`), so ANY mutation in one tab is reflected instantaneously in the other tab AND in `DashboardShell` without waiting for a server round-trip.
+- Expose clean updaters in context: `setKeys`, `setInvoices`, `applyPlanUpgrade(next: { plan: string; tokenQuota: number })`.
+
+#### 4. Persistent Dashboard Layout (`src/app/[locale]/dashboard/layout.tsx` & `loading.tsx`)
+- Create `src/app/[locale]/dashboard/layout.tsx` (Server Component):
+  - Validate `locale` via `isValidLocale(locale)` (`notFound()` if invalid).
+  - Call `getCurrentUser()` (hits `React.cache` -> 0 extra DB round-trip); if null, `redirect(\`/${locale}/login\`)`.
+  - Call `getUserWorkspaceBundle(currentUser)` once.
+  - Compute `const allowWebhookSimulation = process.env.NODE_ENV !== "production";`.
+  - Render `<DashboardWorkspaceProvider ...><DashboardShell locale={locale} dir={dir} dict={dict}>{children}</DashboardShell></DashboardWorkspaceProvider>`.
+- Create `src/app/[locale]/dashboard/loading.tsx`:
+  - Lightweight dark skeleton (`#121215` cards with `border-white/10`, `motion-safe:animate-pulse`) matching the dashboard content area below `DashboardShell` so initial navigation never appears frozen.
+
+#### 5. Persistent Client-Aware `DashboardShell` (`src/components/dashboard/dashboard-shell.tsx` — `'use client'`)
+- Convert `DashboardShell` to `'use client'` so it lives inside `dashboard/layout.tsx`, stays mounted across tab switches, and detects the active tab instantaneously via `usePathname()`:
+  - `isBilling = pathname === \`/${locale}/dashboard/billing\` || pathname.startsWith(\`/${locale}/dashboard/billing/\`)`.
+  - Read live `overview.user` (name, email, role, plan, usagePct) from `useDashboardWorkspace()`.
+  - Add `prefetch={true}` on BOTH tab `<Link>` components (`/${locale}/dashboard` and `/${locale}/dashboard/billing`).
+  - Keep an optimistic `pendingTab` state (`"overview" | "billing" | null`) set on tab click and cleared in `useEffect` when `pathname` changes, so the active tab visual highlight responds in 0ms.
+  - Preserve the exact refined header styling from TASK 4.4 (no eyebrow pills, clean metadata row below subtitle, segmented dark tab rail).
+
+#### 6. Zero-DB Leaf Pages (`src/app/[locale]/dashboard/page.tsx` & `src/app/[locale]/dashboard/billing/page.tsx`)
+- Both leaf pages must remain lightweight Server Components that:
+  - Export `generateMetadata` (using synchronous `getDictionary(locale)` — zero DB calls).
+  - Validate `locale` (`isValidLocale`), read `dict` and `dir`, and render ONLY their tab components WITHOUT calling `getCurrentUser()`, WITHOUT querying Prisma, and WITHOUT wrapping in `<DashboardShell>` (because `dashboard/layout.tsx` already handles auth, single data load, provider, and shell!).
+  - Result: switching between `/[locale]/dashboard` and `/[locale]/dashboard/billing` triggers **ZERO database queries** and switches instantaneously!
+
+#### 7. Wire Tab Components to Shared Context + Micro-Fix
+- **`usage-overview.tsx`:** Read `overview` from `useDashboardWorkspace()` (no `overview` prop needed). **Micro-fix:** Format the top percentage badge on the first KPI card (`توکن مصرف‌شده`) using `numberFormatter.format(overview.summary.usagePct)` + `percentSymbol` (`۳۷٪` in `fa`, `37%` in `en`) instead of raw English `37%` so all 3 KPI cards have consistent Persian digits.
+- **`api-keys-panel.tsx`:** Read `keys` and `setKeys` from `useDashboardWorkspace()` (no `initialKeys` prop needed). Keep `router.refresh()` after mutations to sync the server layout in the background.
+- **`crypto-billing-panel.tsx`:** Read `overview.user`, `invoices`, `setInvoices`, `applyPlanUpgrade`, and `allowWebhookSimulation` from `useDashboardWorkspace()` (keep `locale`, `dir`, `copy`, `planNames` props). On webhook simulation or checkout success, update context state immediately AND call `router.refresh()` in the background.
+
+### VERIFICATION
+Run BOTH commands and confirm zero TypeScript or build errors:
+1. `npm run typecheck`
+2. `npm run build`
+
+Stop after verification and output ONLY the exact 4-line report specified in `AGENTS.md` §5.
+Execute ONLY **TASK 5.1: Bilingual Markdown Blog Content Layer, Heading/TOC Extractor & `PLAN.md` Phase 5 Sync**.
+
+### SESSION & SKILL DIRECTIVES (STRICT)
+- **Active Managed Custom Skills:** NONE (pure TypeScript content layer, Markdown utilities, and `PLAN.md` update — NO UI components or pages in this task).
+- **Disabled Skills:** Do NOT load `antislop*`, `stageshow`, or `modern-web-guidance`.
+- **Hard Rules:**
+  - NEVER run `npm install` (do NOT import `gray-matter` or any uninstalled package).
+  - NEVER read or edit `src/components/vendor/**`.
+  - NEVER edit any file outside the `Allowed Scope` below.
+  - **Strict Copy Hygiene (Even in Content Modules):** ZERO em dashes (`—`) anywhere in Persian or English prose, titles, excerpts, or comments (`R-02`). Use `:`, `؛`, `,`, `.`, or parentheses `()`. ZERO AI buzzwords ("AI Powered", "Revolutionary", "Seamless", "Next Generation", "Cutting Edge") and ZERO fabricated customer/performance claims (`R-16`, `R-17`, `R-36`).
+
+### ALLOWED SCOPE (ONLY THESE 6 FILES)
+1. **EDIT:** `PLAN.md` (append Phase 5 tasks `TASK 5.1`, `TASK 5.2`, `TASK 5.3`, `TASK 5.4` at the bottom without modifying or deleting Phases 0–4)
+2. **CREATE:** `src/content/blog/hmac-crypto-webhooks.ts`
+3. **CREATE:** `src/content/blog/rtl-bidi-engineering.ts`
+4. **CREATE:** `src/content/blog/scoped-api-keys-security.ts`
+5. **CREATE:** `src/content/blog/zero-latency-app-router-neon.ts`
+6. **CREATE:** `src/lib/blog.ts`
+
+### EXACT ARCHITECTURE & IMPLEMENTATION SPEC
+
+#### 1. Update `PLAN.md`
+Append a concise `## Phase 5: Bilingual Technical Markdown Blog` section documenting:
+- `TASK 5.1`: Content modules (`src/content/blog/*.ts`) + `src/lib/blog.ts` (pure TS Markdown store, zero `fs`/Serverless `ENOENT` risk, Unicode-safe TOC heading extractor).
+- `TASK 5.2`: Editorial Blog Index UI (`/[locale]/blog`) with asymmetric featured editorial block, architectural linear index list, live category filter & instant search (`antislop-ui` Mode 1 + `modern-web-guidance` + `stageshow/references/craft.md`).
+- `TASK 5.3`: Editorial Article Reader UI (`/[locale]/blog/[slug]`) using `react-markdown`, `remark-gfm`, `rehype-sanitize`, `max-w-[68ch]` reading column, sticky TOC, reading progress bar, and LTR copyable code blocks.
+- `TASK 5.4`: Phase 5 Anti-Slop, Copywriting, RTL/Bidi & Mobile Audit (Fresh chat, Mode 2 AFTER).
+
+#### 2. Bilingual Technical Articles (`src/content/blog/*.ts`)
+Why TypeScript modules containing raw Markdown strings: `[locale]/layout.tsx` reads session cookies, making child routes dynamic on Vercel Serverless. Bundled TS modules avoid runtime `fs.readFileSync` `ENOENT` issues and require zero extra packages while preserving 100% genuine Markdown parsed by `react-markdown` + `remark-gfm` + `rehype-sanitize` in `TASK 5.3`.
+
+Each of the 4 files must export a typed `BilingualBlogSource` object with:
+- `slug` (URL-safe kebab-case string matching the filename)
+- `publishedAt` (ISO date string: `2026-12-08`, `2026-11-29`, `2026-11-18`, `2026-11-04`)
+- `updatedAt?` (optional ISO date)
+- `category`: one of `"architecture" | "security" | "frontend" | "billing"`
+- `featured?: boolean` (set `true` ONLY on `hmac-crypto-webhooks`)
+- `author`: `{ name: string; role: { fa: string; en: string } }` (use honest NexusAI engineering roles like `"تیم مهندسی نکسوس ای‌آی"` / `"NexusAI Engineering"`, NEVER fictional personas like "Sarah Chen")
+- `locales`: `{ fa: LocalizedPostContent; en: LocalizedPostContent }` where `LocalizedPostContent` has:
+  - `title: string`
+  - `excerpt: string` (1–2 concrete sentences, no fluff)
+  - `tags: readonly string[]` (2–3 concrete technical tags)
+  - `bodyMarkdown: string` (genuine, deep, grounded technical Markdown based on real NexusAI engineering patterns — 350 to 550 words per language)
+
+**Mandatory Markdown richness in EVERY article (both `fa` and `en`):**
+- At least 3 level-2 headings (`## ...`) and 1–2 level-3 headings (`### ...`) — NEVER include `# H1` inside `bodyMarkdown` (the page template renders the single `<h1>`).
+- At least one GFM Markdown table (`| ... | ... |`) with real engineering comparison data (not fake benchmark claims).
+- At least one fenced code block with a language identifier (e.g., ```` ```ts ````, ```` ```http ````, ```` ```css ````, ```` ```sql ````).
+- At least one Markdown blockquote (`> ...`) highlighting an architectural constraint or security invariant.
+- Natural, idiomatic Iranian engineering Persian for `fa` (NO robotic translations like "استقرار لبه" or "استنتاج هوشمند").
+
+**Exact 4 Article Topics (grounded in NexusAI's real codebase):**
+1. `hmac-crypto-webhooks` (`category: "billing"`, `featured: true`, `publishedAt: "2026-12-08"`): Designing idempotent USDT (TRC-20) and USDC (ERC-20) settlement webhooks with raw-body `HMAC-SHA256`, `crypto.timingSafeEqual`, and atomic `prisma.$transaction` guards.
+2. `rtl-bidi-engineering` (`category: "frontend"`, `publishedAt: "2026-11-29"`): Building a true bilingual FA/EN interface in Next.js App Router and Tailwind CSS v4 using logical properties (`ps-`, `pe-`, `start-`), `<bdi dir="ltr">` isolation for technical tokens, and avoiding `tracking-tight` distortion on `Vazirmatn`.
+3. `scoped-api-keys-security` (`category: "security"`, `publishedAt: "2026-11-18"`): Implementing one-time reveal API keys (`nx_live_...`) with 256-bit `crypto.randomBytes`, SHA-256 hashing at rest, `INFERENCE`/`AUDIT`/`READ_ONLY` scopes, and ownership-scoped `userId` queries against IDOR.
+4. `zero-latency-app-router-neon` (`category: "architecture"`, `publishedAt: "2026-11-04"`): Eliminating multi-second tab switching delays in Next.js App Router + Neon Serverless PostgreSQL via `React.cache`, persistent nested layouts, parallel `Promise.all` bundling, and shared client workspace context.
+
+#### 3. Blog Data & Markdown Heading Engine (`src/lib/blog.ts`)
+Export clean, strictly typed structures and pure functions:
+- Types:
+  - `BlogCategory = "architecture" | "security" | "frontend" | "billing"`
+  - `BLOG_CATEGORIES = ["architecture", "security", "frontend", "billing"] as const`
+  - `BlogHeading = { id: string; text: string; level: 2 | 3 }`
+  - `BlogPostSummary = { slug: string; publishedAt: string; updatedAt?: string; category: BlogCategory; featured: boolean; authorName: string; authorRole: string; title: string; excerpt: string; tags: readonly string[]; readingTimeMinutes: number }`
+  - `BlogPost = BlogPostSummary & { bodyMarkdown: string; headings: BlogHeading[] }`
+- Functions:
+  1. `slugifyHeading(text: string): string`:
+     - MUST preserve Unicode letters and digits (including Persian/Arabic characters) using `/[^\p{L}\p{N}\s-]/gu`, lowercasing Latin chars, collapsing spaces/hyphens into `-`, and trimming edges. If the result is empty, return `"section"`.
+     - Provide a deterministic deduplicator helper `createHeadingIdResolver()` that returns `(text: string) => string`, appending `-2`, `-3`, etc. if duplicate headings appear. This exact resolver will be shared by `extractMarkdownHeadings` AND the Markdown heading renderer in `TASK 5.3` so anchor links NEVER mismatch!
+  2. `extractMarkdownHeadings(markdown: string): BlogHeading[]`:
+     - Ignore lines inside fenced code blocks (```` ``` ```` or `~~~`) so `#` comments in bash/python/yaml snippets are NEVER extracted as headings.
+     - Extract `##` (`level: 2`) and `###` (`level: 3`) headings, strip inline Markdown formatting (backticks, `**`, `*`, links `[label](url)` -> `label`), and assign IDs via `createHeadingIdResolver()`.
+  3. `estimateReadingTime(markdown: string): number`:
+     - Strip code fences and Markdown symbols, count words, divide by `200`, return `Math.max(1, Math.ceil(words / 200))`.
+  4. `getBlogPosts(locale: Locale): BlogPostSummary[]` (sorted newest first by `publishedAt`).
+  5. `getBlogPostBySlug(locale: Locale, slug: string): BlogPost | null`.
+  6. `getAllBlogSlugs(): string[]`.
+  7. `getAdjacentPosts(locale: Locale, slug: string): { prev: BlogPostSummary | null; next: BlogPostSummary | null }`.
+
+### VERIFICATION
+Run BOTH commands and confirm zero errors:
+1. `npm run typecheck`
+2. `npm run build`
+
+Stop after verification and output ONLY the exact 4-line report specified in `AGENTS.md` §5.

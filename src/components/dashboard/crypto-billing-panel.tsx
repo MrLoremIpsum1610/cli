@@ -16,6 +16,7 @@ import {
   copyToClipboard,
   formatDashboardDate,
 } from "@/components/dashboard/utils";
+import { useDashboardWorkspace } from "@/components/dashboard/dashboard-workspace-context";
 import { QuixProgress, QuixToggle } from "@/components/vendor/quix";
 import type { SerializedCryptoInvoice } from "@/lib/crypto-billing";
 import type { Dictionary, Direction, Locale } from "@/lib/i18n";
@@ -29,13 +30,6 @@ interface CryptoBillingPanelProps {
   dir: Direction;
   copy: Dictionary["dashboard"]["billing"];
   planNames: Dictionary["dashboard"]["shell"]["plans"];
-  currentUser: {
-    plan: string;
-    tokenQuota: number;
-    tokensUsed: number;
-  };
-  initialInvoices: SerializedCryptoInvoice[];
-  allowWebhookSimulation: boolean;
 }
 
 const BILLABLE_PLAN_OPTIONS: readonly BillablePlan[] = ["PRO", "ENTERPRISE"];
@@ -121,24 +115,28 @@ export function CryptoBillingPanel({
   dir,
   copy,
   planNames,
-  currentUser,
-  initialInvoices,
-  allowWebhookSimulation,
 }: CryptoBillingPanelProps) {
   const router = useRouter();
-  const [currentPlan, setCurrentPlan] = useState(currentUser.plan);
-  const [currentQuota, setCurrentQuota] = useState(currentUser.tokenQuota);
-  const [currentUsed, setCurrentUsed] = useState(currentUser.tokensUsed);
-  const [invoices, setInvoices] =
-    useState<SerializedCryptoInvoice[]>(initialInvoices);
+  const {
+    overview,
+    invoices,
+    setInvoices,
+    applyPlanUpgrade,
+    allowWebhookSimulation,
+  } = useDashboardWorkspace();
+  const currentPlan = overview.user.plan;
+  const currentQuota = overview.user.tokenQuota;
+  const currentUsed = overview.user.tokensUsed;
+  const usagePct = overview.user.usagePct;
+
   const [activeInvoiceId, setActiveInvoiceId] = useState<string | null>(
     () =>
-      initialInvoices.find((item) => item.status === "PENDING")?.id ??
-      initialInvoices[0]?.id ??
+      invoices.find((item) => item.status === "PENDING")?.id ??
+      invoices[0]?.id ??
       null
   );
   const [selectedPlan, setSelectedPlan] = useState<BillablePlan>(() =>
-    currentUser.plan === "PRO" ? "ENTERPRISE" : "PRO"
+    overview.user.plan === "PRO" ? "ENTERPRISE" : "PRO"
   );
   const [selectedAsset, setSelectedAsset] = useState<CryptoAsset>("USDT");
   const [isCreating, setIsCreating] = useState(false);
@@ -156,16 +154,6 @@ export function CryptoBillingPanel({
   const settlementTitleId = useId();
   const captionId = useId();
   const hintId = useId();
-
-  useEffect(() => {
-    setCurrentPlan(currentUser.plan);
-    setCurrentQuota(currentUser.tokenQuota);
-    setCurrentUsed(currentUser.tokensUsed);
-  }, [currentUser.plan, currentUser.tokenQuota, currentUser.tokensUsed]);
-
-  useEffect(() => {
-    setInvoices(initialInvoices);
-  }, [initialInvoices]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -196,10 +184,6 @@ export function CryptoBillingPanel({
     [invoices, activeInvoiceId]
   );
 
-  const usagePct =
-    currentQuota > 0
-      ? Math.min(100, Math.round((currentUsed / currentQuota) * 100))
-      : 0;
   const percentSymbol = locale === "fa" ? "٪" : "%";
   const currentPlanLabel =
     planNames[currentPlan as keyof typeof planNames] ?? currentPlan;
@@ -304,9 +288,10 @@ export function CryptoBillingPanel({
       setActiveInvoiceId(payload.invoice.id);
 
       if (payload.user) {
-        setCurrentPlan(payload.user.plan);
-        setCurrentQuota(payload.user.tokenQuota);
-        setCurrentUsed(payload.user.tokensUsed);
+        applyPlanUpgrade({
+          plan: payload.user.plan,
+          tokenQuota: payload.user.tokenQuota,
+        });
       }
 
       toast.success(copy.settlement.simulateSuccess);

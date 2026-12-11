@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { SAFE_USER_SELECT } from "@/lib/auth";
+import { SAFE_USER_SELECT, type SafeUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import type {
   BillablePlan,
@@ -111,6 +111,12 @@ export interface UserDashboardOverview {
   };
   endpointDistribution: DashboardEndpointShare[];
   recentInvoices: SerializedCryptoInvoice[];
+}
+
+export interface UserWorkspaceBundle {
+  overview: UserDashboardOverview;
+  keys: SafeApiKeyRecord[];
+  invoices: SerializedCryptoInvoice[];
 }
 
 /** Resolve HMAC secret from environment, failing closed in production. */
@@ -396,49 +402,30 @@ function startOfUtcDay(date: Date): Date {
   );
 }
 
-/** Aggregate strictly user-scoped telemetry, API keys count, and invoices for `/dashboard`. */
-export async function getUserDashboardOverview(
-  userId: string
-): Promise<UserDashboardOverview | null> {
-  const now = new Date();
-  const todayStart = startOfUtcDay(now);
-  const windowStart = new Date(todayStart.getTime() - (WINDOW_DAYS - 1) * DAY_MS);
-
-  const [user, logsRaw, activeApiKeys, totalApiKeys, invoicesRaw] =
-    await Promise.all([
-      prisma.user.findUnique({
-        where: { id: userId },
-        select: SAFE_USER_SELECT,
-      }),
-      prisma.usageLog.findMany({
-        where: {
-          userId,
-          createdAt: { gte: windowStart },
-        },
-        select: {
-          endpoint: true,
-          tokens: true,
-          latencyMs: true,
-          createdAt: true,
-        },
-        orderBy: { createdAt: "asc" },
-      }),
-      prisma.apiKey.count({
-        where: { userId, isActive: true },
-      }),
-      prisma.apiKey.count({
-        where: { userId },
-      }),
-      prisma.cryptoInvoice.findMany({
-        where: { userId },
-        orderBy: { createdAt: "desc" },
-        take: 15,
-      }),
-    ]);
-
-  if (!user) {
-    return null;
-  }
+function buildUserDashboardOverview(input: {
+  user: Pick<
+    SafeUser,
+    "id" | "email" | "name" | "role" | "plan" | "tokenQuota" | "tokensUsed"
+  >;
+  todayStart: Date;
+  logsRaw: {
+    endpoint: string;
+    tokens: number;
+    latencyMs: number;
+    createdAt: Date;
+  }[];
+  activeApiKeys: number;
+  totalApiKeys: number;
+  recentInvoices: SerializedCryptoInvoice[];
+}): UserDashboardOverview {
+  const {
+    user,
+    todayStart,
+    logsRaw,
+    activeApiKeys,
+    totalApiKeys,
+    recentInvoices,
+  } = input;
 
   const dailyBuckets = new Map<
     string,
@@ -534,6 +521,113 @@ export async function getUserDashboardOverview(
       latency: dailySeries.map((point) => point.avgLatencyMs),
     },
     endpointDistribution,
+    recentInvoices,
+  };
+}
+
+/** Aggregate strictly user-scoped telemetry, API keys count, and invoices for `/dashboard`. */
+export async function getUserDashboardOverview(
+  userId: string
+): Promise<UserDashboardOverview | null> {
+  const now = new Date();
+  const todayStart = startOfUtcDay(now);
+  const windowStart = new Date(todayStart.getTime() - (WINDOW_DAYS - 1) * DAY_MS);
+
+  const [user, logsRaw, activeApiKeys, totalApiKeys, invoicesRaw] =
+    await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: SAFE_USER_SELECT,
+      }),
+      prisma.usageLog.findMany({
+        where: {
+          userId,
+          createdAt: { gte: windowStart },
+        },
+        select: {
+          endpoint: true,
+          tokens: true,
+          latencyMs: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "asc" },
+      }),
+      prisma.apiKey.count({
+        where: { userId, isActive: true },
+      }),
+      prisma.apiKey.count({
+        where: { userId },
+      }),
+      prisma.cryptoInvoice.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+        take: 15,
+      }),
+    ]);
+
+  if (!user) {
+    return null;
+  }
+
+  return buildUserDashboardOverview({
+    user,
+    todayStart,
+    logsRaw,
+    activeApiKeys,
+    totalApiKeys,
     recentInvoices: invoicesRaw.map(serializeCryptoInvoice),
+  });
+}
+
+/** Load overview metrics, API keys, and crypto invoices for a SafeUser in one 3-query round-trip. */
+export async function getUserWorkspaceBundle(
+  user: SafeUser
+): Promise<UserWorkspaceBundle> {
+  const now = new Date();
+  const todayStart = startOfUtcDay(now);
+  const windowStart = new Date(todayStart.getTime() - (WINDOW_DAYS - 1) * DAY_MS);
+
+  const [logsRaw, keysRaw, invoicesRaw] = await Promise.all([
+    prisma.usageLog.findMany({
+      where: {
+        userId: user.id,
+        createdAt: { gte: windowStart },
+      },
+      select: {
+        endpoint: true,
+        tokens: true,
+        latencyMs: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: "asc" },
+    }),
+    prisma.apiKey.findMany({
+      where: { userId: user.id },
+      select: SAFE_API_KEY_SELECT,
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.cryptoInvoice.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 25,
+    }),
+  ]);
+
+  const keys = keysRaw.map(serializeApiKey);
+  const invoices = invoicesRaw.map(serializeCryptoInvoice);
+  const activeApiKeys = keys.filter((key) => key.isActive).length;
+  const totalApiKeys = keys.length;
+
+  return {
+    overview: buildUserDashboardOverview({
+      user,
+      todayStart,
+      logsRaw,
+      activeApiKeys,
+      totalApiKeys,
+      recentInvoices: invoices.slice(0, 15),
+    }),
+    keys,
+    invoices,
   };
 }

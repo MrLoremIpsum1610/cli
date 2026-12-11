@@ -1,6 +1,10 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { type ReactNode, useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
+import { useDashboardWorkspace } from "@/components/dashboard/dashboard-workspace-context";
 import type { Dictionary, Direction, Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -8,14 +12,6 @@ interface DashboardShellProps {
   locale: Locale;
   dir: Direction;
   dict: Dictionary;
-  user: {
-    name: string;
-    email: string;
-    role: string;
-    plan: string;
-    usagePct: number;
-  };
-  activeTab?: "overview" | "billing";
   children: ReactNode;
 }
 
@@ -23,11 +19,28 @@ export function DashboardShell({
   locale,
   dir,
   dict,
-  user,
-  activeTab = "overview",
   children,
 }: DashboardShellProps) {
+  const pathname = usePathname();
+  const { overview } = useDashboardWorkspace();
+  const user = overview.user;
   const shellCopy = dict.dashboard.shell;
+
+  const billingBase = `/${locale}/dashboard/billing`;
+  const routeTab: "overview" | "billing" =
+    pathname === billingBase || pathname.startsWith(`${billingBase}/`)
+      ? "billing"
+      : "overview";
+
+  const [pendingTab, setPendingTab] = useState<"overview" | "billing" | null>(
+    null
+  );
+
+  useEffect(() => {
+    setPendingTab(null);
+  }, [pathname]);
+
+  const activeTab = pendingTab ?? routeTab;
   const intlLocale = locale === "fa" ? "fa-IR" : "en-US";
   const numberFormatter = new Intl.NumberFormat(intlLocale);
   const planLabel =
@@ -86,6 +99,12 @@ export function DashboardShell({
             <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-[#121215] p-1">
               <Link
                 href={`/${locale}/dashboard`}
+                prefetch={true}
+                onClick={() => {
+                  if (routeTab !== "overview") {
+                    setPendingTab("overview");
+                  }
+                }}
                 aria-current={activeTab === "overview" ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-11 cursor-pointer items-center rounded-lg border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400",
@@ -98,6 +117,12 @@ export function DashboardShell({
               </Link>
               <Link
                 href={`/${locale}/dashboard/billing`}
+                prefetch={true}
+                onClick={() => {
+                  if (routeTab !== "billing") {
+                    setPendingTab("billing");
+                  }
+                }}
                 aria-current={activeTab === "billing" ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-11 cursor-pointer items-center rounded-lg border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400",

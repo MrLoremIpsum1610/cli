@@ -8,6 +8,7 @@ import {
   copyToClipboard,
   formatDashboardDate,
 } from "@/components/dashboard/utils";
+import { useDashboardWorkspace } from "@/components/dashboard/dashboard-workspace-context";
 import { QuixToggle } from "@/components/vendor/quix";
 import type { SafeApiKeyRecord } from "@/lib/crypto-billing";
 import type { Dictionary, Direction, Locale } from "@/lib/i18n";
@@ -25,7 +26,6 @@ interface ApiKeysPanelProps {
   locale: Locale;
   dir: Direction;
   copy: Dictionary["dashboard"]["keys"];
-  initialKeys: SafeApiKeyRecord[];
 }
 
 const SCOPE_BADGE_STYLES: Record<string, string> = {
@@ -34,14 +34,9 @@ const SCOPE_BADGE_STYLES: Record<string, string> = {
   READ_ONLY: "border-white/15 bg-white/5 text-zinc-300",
 };
 
-export function ApiKeysPanel({
-  locale,
-  dir,
-  copy,
-  initialKeys,
-}: ApiKeysPanelProps) {
+export function ApiKeysPanel({ locale, dir, copy }: ApiKeysPanelProps) {
   const router = useRouter();
-  const [keys, setKeys] = useState<SafeApiKeyRecord[]>(initialKeys);
+  const { keys, setKeys } = useDashboardWorkspace();
   const [name, setName] = useState("");
   const [scope, setScope] = useState<ApiKeyScope>("INFERENCE");
   const [nameError, setNameError] = useState<string | null>(null);
@@ -63,10 +58,6 @@ export function ApiKeysPanel({
   const scopeSelectId = useId();
   const scopeHintId = useId();
   const revealTitleId = useId();
-
-  useEffect(() => {
-    setKeys(initialKeys);
-  }, [initialKeys]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");

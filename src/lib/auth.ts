@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { cache } from "react";
 import { prisma } from "@/lib/db";
 import {
   attachSessionCookie,
@@ -64,7 +65,7 @@ export async function verifyPassword(
 }
 
 /** Read and verify the active session cookie and load non-sensitive user fields. */
-export async function getCurrentUser(): Promise<SafeUser | null> {
+export const getCurrentUser = cache(async (): Promise<SafeUser | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
@@ -81,7 +82,7 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
     where: { id: session.sub },
     select: SAFE_USER_SELECT,
   });
-}
+});
 
 /** Issue a fresh JWT cookie for an authenticated SafeUser and return JSON response. */
 export async function createSessionResponse(
