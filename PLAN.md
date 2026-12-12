@@ -385,6 +385,52 @@ Do NOT install all packages upfront. Install ONLY the packages explicitly listed
 
 ---
 
+---
+
+## TASK 5.4b: Blog UX Redesign — Sidebar Filter/Sort, Thumbnail Cards (`cover`) & Visual Fixes
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md` (Mode 1: DURING), `~/.agents/skills/modern-web-guidance`, `.agents/skills/stageshow/references/craft.md`
+> - **DISABLED SKILLS:** `antislop-copywriting`, `antislop-layoutmobile`, `antislop-code`, `antislop-pixel`, other `stageshow` files
+
+### Allowed Scope
+- CREATE: `public/blog/how-this-blog-works.svg`, `public/blog/bilingual-rtl-ltr.svg`, `src/components/blog/blog-sidebar.tsx`, `src/components/blog/blog-card.tsx`, `src/components/blog/cover-frame.tsx`
+- EDIT: `scripts/check-blog.mjs`, `content/blog/README.md`, `content/blog/_template/fa.md`, `content/blog/_template/en.md`, `content/blog/how-this-blog-works/fa.md`, `content/blog/how-this-blog-works/en.md`, `content/blog/bilingual-rtl-ltr-direction/fa.md`, `content/blog/bilingual-rtl-ltr-direction/en.md`, `src/lib/blog-schema.ts`, `src/lib/blog.ts`, `src/components/blog/category-styles.ts`, `src/components/blog/messages.ts`, `src/components/blog/blog-index.tsx`, `src/components/blog/article-reader.tsx`, `src/components/blog/article-toc.tsx`, `src/app/[locale]/blog/page.tsx`, `src/app/[locale]/blog/[slug]/page.tsx`
+
+### Exact Instructions
+1. **Add Portable Optional `cover` Thumbnail Support:**
+   - Add optional `cover` (`string`, must start with `/blog/` or `https://`) to frontmatter validation in `scripts/check-blog.mjs` and `src/lib/blog-schema.ts`, plus `content/blog/_template/*.md` and `content/blog/README.md`.
+   - Create two crisp, restrained dark architectural SVG cover thumbnails in `public/blog/` (`1200x750`, matching `#0d0d10`/`#121215` dark aesthetic with subtle geometric/code-diagram motifs — zero cheesy clipart or glowing blobs) and wire them to the 2 sample posts (`how-this-blog-works` and `bilingual-rtl-ltr-direction`).
+   - Create `cover-frame.tsx`: renders a `16:10` (`aspect-[16/10]`) thumbnail frame at the top of every card (and optionally in the article header when `post.cover` is set). If `cover` is omitted on future posts, render a clean, quiet architectural dark fallback frame with subtle grid lines so cards ALWAYS maintain uniform, substantial proportions.
+2. **Fix Sticky Navbar Overlap on `/[locale]/blog` and `/[locale]/blog/[slug]`:**
+   - Inspect how the global sticky/fixed `Navbar` offsets page content on other pages (`dashboard`, `admin`) and apply the exact top spacing (`pt-24` / `pt-28`) so the blog `<h1>` and header are NEVER hidden behind the navbar.
+3. **Redesign `/[locale]/blog` to Sidebar Filter/Sort + Substantial Thumbnail Card Grid:**
+   - Replace the horizontal pill bar and separate cramped text boxes with a clean 12-column editorial layout (`grid-cols-1 lg:grid-cols-12 gap-8 items-start`):
+     * **Sidebar (`lg:col-span-3 lg:sticky lg:top-24 space-y-5` — appears on the RIGHT in RTL `/fa` and LEFT in LTR `/en`):**
+       1. **Search Box Card** (`#121215`, `border border-white/10 rounded-2xl p-4`): instant search input normalizing Arabic `ي/ك` to Persian `ی/ک`, with Clear button (`min-h-11`).
+       2. **Categories Checklist Card** (`دسته‌بندی` / `Categories`): vertical list of categories from `categories.json` with clean checkboxes (multi-select toggle; empty selection = all), subtle count on the inline-end side, and a quiet Reset button when active. ZERO clunky pill cloud.
+       3. **Sort Card** (`مرتب‌سازی` / `Sort by`): vertical radio group with honest, real sorting options: `newest` (`جدیدترین‌ها`), `oldest` (`قدیمی‌ترین‌ها`), `shortest` (`کوتاه‌ترین زمان مطالعه`) — NEVER fabricate fake view counts.
+     * **Main Content Column (`lg:col-span-9 min-w-0`):**
+       - Compact top bar showing live `"Showing X of N"` counter + active filter clear action when filtered.
+       - Uniform, substantial card grid (`grid-cols-1 md:grid-cols-2 gap-6`) using `blog-card.tsx`.
+       - Each card (`rounded-2xl border border-white/10 bg-[#121215] overflow-hidden flex flex-col justify-between transition-colors hover:border-white/25`) is ONE single `<Link>` wrapper (zero nested buttons/links) containing:
+         a) Top `CoverFrame` (`aspect-[16/10]`) with a subtle frosted dark corner label (`bg-zinc-950/80 backdrop-blur-sm border border-white/10 text-zinc-200`) containing ONLY a small 6px semantic color dot (from static `category-styles.ts`) + category name — NO loud blue/green AI pill above the title!
+         b) Card body (`p-5 sm:p-6 flex-1 flex flex-col`): generous `<h2>` title (`<BidiText/>`), 2-line muted summary (`line-clamp-2`, `<BidiText/>`), subtle separator (`border-t border-white/10 pt-4 mt-5`), and a clean metadata row separating Author (with subtle `User` icon), Date (`Calendar` icon, Persian calendar in `fa`), and Reading Time (`Clock` icon) with generous `gap-4` so dates and reading times NEVER visually collide (`۱۴۰۵ ۲`).
+         c) Clean full-width bottom action strip (`rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-300 group-hover:bg-emerald-500 group-hover:text-zinc-950 py-2.5 text-center text-sm font-medium transition-colors`) showing `"مطالعه مقاله"` / `"Read article"`.
+       - If a post has `featured: true` and no sort override is chosen, pin it first cleanly with a quiet text indicator rather than breaking grid rhythm with an oversized text-only box.
+4. **Clean Up Article Page Header & Fix TOC Glued Word (`عنصرbdi`):**
+   - In `article-reader.tsx`: REMOVE the floating blue/colored AI pill above `<h1>`. Replace it with a clean typographic breadcrumb/meta line (`بلاگ / مهندسی`) using a tiny 6px semantic dot, followed by `<h1>`, summary, clean icon-separated Date / Reading Time / Author row (`gap-4`, NEVER smashed together), optional `"Also available in"` switch, and optional `CoverFrame` if `post.cover` exists.
+   - In `article-toc.tsx` and `src/lib/blog.ts`: fix the glued word bug (`ایزوله‌سازی با عنصرbdi` -> `ایزوله‌سازی با عنصر bdi`). Ensure BOTH (a) `extractMarkdownHeadings` preserves spaces when stripping inline code backticks, AND (b) TOC `<a>` links wrap `<BidiText/>` inside a regular inline `<span>` (NEVER direct children of a `display: flex` container, which collapses whitespace around `<bdi>`!).
+
+### Hard Rules
+- NEVER run `npm install`. NEVER read or edit `src/components/vendor/**`.
+- Keep NexusAI brand strings OUT of `src/lib/blog*` and `src/components/blog/**`.
+- Keep every file under ~200 lines. ZERO em dashes (`—`), ZERO `tracking-*` or `font-mono` on Persian text.
+
+### Verification
+- Run `npm run check:blog`, `npm run typecheck`, AND `npm run build`. All must PASS.
+
+
 ## TASK 5.5: Phase 5 Visual Check & Anti-Slop Audit (`/[locale]/blog` & `/[locale]/blog/[slug]`)
 
 > 🚦 **MANAGED CUSTOM SKILL GATE:**
