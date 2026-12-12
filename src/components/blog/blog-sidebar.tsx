@@ -105,7 +105,7 @@ export function BlogSidebar({
               aria-pressed={isAllSelected}
               onClick={onClearCategories}
               className={cn(
-                "flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-colors motion-reduce:transition-none",
+                "flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-colors motion-reduce:transition-none",
                 isAllSelected
                   ? "bg-emerald-500/12 text-zinc-50 ring-1 ring-inset ring-emerald-500/35"
                   : "text-zinc-300 hover:bg-white/[0.04] hover:text-zinc-100"
@@ -130,7 +130,7 @@ export function BlogSidebar({
                   aria-pressed={active}
                   onClick={() => onToggleCategory(cat.id)}
                   className={cn(
-                    "flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-colors motion-reduce:transition-none",
+                    "flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-colors motion-reduce:transition-none",
                     active
                       ? "bg-emerald-500/12 text-zinc-50 ring-1 ring-inset ring-emerald-500/35"
                       : "text-zinc-300 hover:bg-white/[0.04] hover:text-zinc-100"
@@ -175,7 +175,7 @@ export function BlogSidebar({
                   onClick={() => onSortChange(option)}
                   onKeyDown={(e) => handleSortKeyDown(e, idx)}
                   className={cn(
-                    "flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-colors motion-reduce:transition-none",
+                    "flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-colors motion-reduce:transition-none",
                     active
                       ? "bg-white/[0.07] text-zinc-50 ring-1 ring-inset ring-white/15"
                       : "text-zinc-300 hover:bg-white/[0.04] hover:text-zinc-100"

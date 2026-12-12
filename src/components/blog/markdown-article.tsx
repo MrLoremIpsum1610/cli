@@ -151,7 +151,10 @@ export function MarkdownArticle({ content, locale, headings }: MarkdownArticlePr
       );
     },
     table: ({ children }) => (
-      <div className="my-6 w-full overflow-x-auto rounded-xl border border-white/10 bg-[#121215]">
+      <div
+        tabIndex={0}
+        className="my-6 w-full overflow-x-auto rounded-xl border border-white/10 bg-[#121215] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+      >
         <table className="w-full min-w-[32rem] border-collapse text-start text-sm">
           {children}
         </table>

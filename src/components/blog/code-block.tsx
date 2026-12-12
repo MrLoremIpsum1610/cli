@@ -103,7 +103,12 @@ export function CodeBlock({
           </span>
         </div>
       </div>
-      <pre className="overflow-x-auto p-4 text-sm leading-relaxed text-zinc-100">
+      <pre
+        tabIndex={0}
+        role="region"
+        aria-label={language || "code"}
+        className="overflow-x-auto p-4 text-sm leading-relaxed text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400/70"
+      >
         <code className="font-mono">{code}</code>
       </pre>
     </div>

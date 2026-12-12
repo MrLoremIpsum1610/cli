@@ -32,7 +32,7 @@ export function ArticleReader({ locale, dir, post, adjacent, children }: Article
   return (
     <>
       <ReadingProgress targetId="blog-article-body" dir={dir} />
-      <div className="mx-auto w-full max-w-7xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8">
         <article className="text-start">
           <header className="border-b border-white/10 pb-8">
             <nav aria-label={messages.reader.breadcrumbAriaLabel} className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-400 sm:text-sm">
@@ -132,7 +132,7 @@ export function ArticleReader({ locale, dir, post, adjacent, children }: Article
                   cover={post.cover}
                   alt={post.title}
                   priority
-                  className="aspect-[16/9] max-h-[340px]"
+                  className="max-h-[340px]"
                 />
               </div>
             ) : null}

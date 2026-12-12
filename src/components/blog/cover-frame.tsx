@@ -12,7 +12,7 @@ interface CoverFrameProps {
 }
 
 /**
- * 16:10 thumbnail frame with restrained architectural SVG fallback and optional
+ * 16:9 thumbnail frame with restrained architectural SVG fallback and optional
  * corner category indicator.
  */
 export function CoverFrame({
@@ -26,7 +26,7 @@ export function CoverFrame({
   return (
     <div
       className={cn(
-        "relative aspect-[16/10] w-full overflow-hidden bg-[#0d0d10]",
+        "relative aspect-[16/9] w-full overflow-hidden bg-[#0d0d10]",
         className
       )}
     >
@@ -36,7 +36,7 @@ export function CoverFrame({
           src={cover}
           alt={alt}
           width={1200}
-          height={750}
+          height={675}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
@@ -44,23 +44,23 @@ export function CoverFrame({
       ) : (
         <svg
           aria-hidden="true"
-          viewBox="0 0 1200 750"
+          viewBox="0 0 1200 675"
           className="h-full w-full"
         >
-          <rect width="1200" height="750" fill="#0d0d10" />
+          <rect width="1200" height="675" fill="#0d0d10" />
           <g opacity="0.08" stroke="#ffffff" strokeWidth="1">
-            <line x1="0" y1="150" x2="1200" y2="150" />
-            <line x1="0" y1="375" x2="1200" y2="375" />
-            <line x1="0" y1="600" x2="1200" y2="600" />
-            <line x1="300" y1="0" x2="300" y2="750" />
-            <line x1="600" y1="0" x2="600" y2="750" />
-            <line x1="900" y1="0" x2="900" y2="750" />
+            <line x1="0" y1="135" x2="1200" y2="135" />
+            <line x1="0" y1="337" x2="1200" y2="337" />
+            <line x1="0" y1="540" x2="1200" y2="540" />
+            <line x1="300" y1="0" x2="300" y2="675" />
+            <line x1="600" y1="0" x2="600" y2="675" />
+            <line x1="900" y1="0" x2="900" y2="675" />
           </g>
           <rect
             x="220"
-            y="185"
+            y="150"
             width="760"
-            height="380"
+            height="375"
             rx="16"
             fill="#121215"
             stroke="#ffffff"
@@ -69,7 +69,7 @@ export function CoverFrame({
           />
           <rect
             x="270"
-            y="245"
+            y="212"
             width="280"
             height="14"
             rx="7"
@@ -78,7 +78,7 @@ export function CoverFrame({
           />
           <rect
             x="270"
-            y="286"
+            y="252"
             width="520"
             height="10"
             rx="5"
@@ -87,7 +87,7 @@ export function CoverFrame({
           />
           <rect
             x="270"
-            y="314"
+            y="280"
             width="420"
             height="10"
             rx="5"

@@ -19,7 +19,6 @@ export interface BlogMessages {
     sortHeading: string;
     sortOptions: Record<BlogSortOption, string>;
     clearAllFilters: string;
-    featuredLabel: string;
     featuredBadge: string;
     readArticle: string;
     readingTime: (formattedMinutes: string) => string;
@@ -62,7 +61,7 @@ const messagesByLocale: Record<BlogLocale, BlogMessages> = {
       heading: "یادداشت‌ها و مقاله‌ها",
       subtitle: "مقاله‌ها و راهنماهای فنی به‌صورت مستقیم از فایل‌های Markdown منتشر می‌شوند.",
       searchLabel: "جست‌وجو در مقاله‌ها",
-      searchPlaceholder: "جستجو در مقاله‌ها...",
+      searchPlaceholder: "جست‌وجو در مقاله‌ها...",
       clearSearch: "پاک کردن عبارت جست‌وجو",
       allArticles: "همه مقاله‌ها",
       categoriesHeading: "دسته‌بندی",
@@ -74,7 +73,6 @@ const messagesByLocale: Record<BlogLocale, BlogMessages> = {
         shortest: "کوتاه‌ترین زمان مطالعه",
       },
       clearAllFilters: "پاک کردن فیلترها",
-      featuredLabel: "مقاله ویژه",
       featuredBadge: "ویژه",
       readArticle: "مطالعه مقاله",
       readingTime: (minutes) => `${minutes} دقیقه مطالعه`,
@@ -129,7 +127,6 @@ const messagesByLocale: Record<BlogLocale, BlogMessages> = {
         shortest: "Shortest read",
       },
       clearAllFilters: "Clear filters",
-      featuredLabel: "Featured",
       featuredBadge: "Featured",
       readArticle: "Read article",
       readingTime: (minutes) => `${minutes} min read`,

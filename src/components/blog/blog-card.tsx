@@ -44,22 +44,22 @@ export function BlogCard({
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
+      <div className="flex flex-1 flex-col p-4">
         <h2
           className={cn(
-            "text-lg font-semibold text-zinc-50 [overflow-wrap:anywhere] transition-colors group-hover:text-emerald-300 sm:text-xl [text-wrap:balance]",
+            "text-base font-semibold text-zinc-50 [overflow-wrap:anywhere] transition-colors group-hover:text-emerald-300 [text-wrap:balance]",
             locale === "en" ? "leading-snug tracking-tight" : "leading-[1.45]"
           )}
         >
           <BidiText text={post.title} locale={locale} />
         </h2>
 
-        <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-zinc-400 [overflow-wrap:anywhere]">
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-zinc-400 [overflow-wrap:anywhere]">
           <BidiText text={post.summary} locale={locale} />
         </p>
 
-        <div className="mt-auto pt-5">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-4 text-xs text-zinc-400 tabular-nums">
+        <div className="mt-auto pt-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-white/10 pt-3 text-xs text-zinc-400 tabular-nums">
             {post.author ? (
               <span className="inline-flex items-center gap-1.5">
                 <User className="size-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
@@ -78,7 +78,7 @@ export function BlogCard({
             </span>
           </div>
 
-          <div className="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/12 px-4 py-2.5 text-center text-sm font-medium text-emerald-300 transition-colors group-hover:bg-emerald-500 group-hover:text-zinc-950 group-focus-visible:bg-emerald-500 group-focus-visible:text-zinc-950 motion-reduce:transition-none">
+          <div className="mt-3 flex min-h-11 items-center justify-center rounded-xl border border-emerald-500/25 bg-emerald-500/12 px-3 py-2 text-sm font-medium text-emerald-300 transition-colors group-hover:bg-emerald-500 group-hover:text-zinc-950 group-focus-visible:bg-emerald-500 group-focus-visible:text-zinc-950 motion-reduce:transition-none">
             {messages.index.readArticle}
           </div>
         </div>

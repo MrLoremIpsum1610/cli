@@ -89,7 +89,7 @@ export function BlogIndex({ locale, posts, categories }: BlogIndexProps) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16 lg:px-8">
+    <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8">
       <header className="border-b border-white/10 pb-8">
         <h1
           className={cn(
@@ -169,7 +169,7 @@ export function BlogIndex({ locale, posts, categories }: BlogIndexProps) {
                 </button>
               </section>
             ) : (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {visiblePosts.map((post, idx) => (
                   <BlogCard
                     key={post.slug}
