@@ -15,6 +15,7 @@ import {
   resolveAuthResponseError,
   type AuthApiErrorPayload,
 } from "@/components/auth/auth-shell";
+import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { QuixLoader } from "@/components/vendor/quix";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,7 @@ export function RegisterForm({ locale, dict }: RegisterFormProps) {
     register,
     handleSubmit,
     setError,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
@@ -128,6 +130,12 @@ export function RegisterForm({ locale, dict }: RegisterFormProps) {
       noValidate
       className="flex flex-col gap-5"
     >
+      <SocialAuthButtons
+        mode="register"
+        copy={dict.auth.social}
+        onFallbackToEmail={() => setFocus("email")}
+      />
+
       {formError ? (
         <div
           role="alert"

@@ -446,3 +446,59 @@ Do NOT install all packages upfront. Install ONLY the packages explicitly listed
 
 ### Verification
 - Run `npm run check:blog`, `npm run typecheck`, AND `npm run build`. All must PASS.
+---
+
+## TASK 6.1: Social Auth UI (Google & GitHub Preview Buttons on Login & Register)
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md` (Mode 1: DURING), `~/.agents/skills/modern-web-guidance`, `.agents/skills/stageshow/references/craft.md`
+> - **DISABLED SKILLS:** `antislop-copywriting`, `antislop-layoutmobile`, `antislop-code`, `antislop-pixel`, other `stageshow` files
+
+### Allowed Scope
+- CREATE: `src/components/auth/social-auth-buttons.tsx`
+- EDIT: existing login & register form components under `src/components/auth/` (and/or `src/app/[locale]/login/page.tsx`, `src/app/[locale]/register/page.tsx` ONLY if needed to pass props), `src/lib/i18n.ts` (add natural FA/EN labels for Google/GitHub buttons, divider, and preview toast)
+
+### Exact Instructions
+1. **Inspect Existing Auth UI First:** Read the existing login and register components to match their exact dark card geometry (`#09090b` / `#121215`, `border-white/10`, `min-h-11`, RTL/LTR spacing, `sonner` toast usage).
+2. **Create `src/components/auth/social-auth-buttons.tsx` (`'use client'`, under ~150 lines):**
+   - Render two clean, balanced buttons (`grid grid-cols-1 gap-3 sm:grid-cols-2`):
+     * **Google** (`ورود با گوگل` / `ثبت‌نام با گوگل` — `Continue with Google`) with crisp inline official 4-color Google `"G"` SVG (`width="18" height="18"`, `aria-hidden="true"`).
+     * **GitHub** (`ورود با گیت‌هاب` / `ثبت‌نام با گیت‌هاب` — `Continue with GitHub`) with crisp inline GitHub mark SVG (`width="18" height="18"`, `aria-hidden="true"`).
+   - Styling: restrained dark control (`min-h-11 w-full cursor-pointer inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-[#16161a] px-4 text-sm font-medium text-zinc-100 transition-colors hover:border-white/25 hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400`).
+   - **Honest Non-Dead Interaction (Zero OAuth / Zero DB Changes):**
+     * Clicking either button MUST NOT be a dead click and MUST NOT fake authentication.
+     * Show a clean, polite `toast.info(...)` via `sonner` (e.g., in `fa`: `"ورود با حساب گوگل در این نسخه آزمایشی فعال نیست؛ لطفاً با ایمیل و رمز عبور ادامه دهید."` and matching GitHub/English copy), and invoke an optional `onFallbackToEmail?.()` callback that focuses the email `<input>` smoothly.
+   - Include a crisp horizontal divider below (`یا ادامه با ایمیل` / `Or continue with email`) using subtle `border-white/10` hairlines.
+3. **Wire Into Both Login & Register:**
+   - Place `<SocialAuthButtons mode="login" ... />` on `/[locale]/login` and `<SocialAuthButtons mode="register" ... />` on `/[locale]/register` above the email/password fields, keeping the card balanced and overflow-free at `375px`.
+4. **Strict Typography & Hygiene:**
+   - ZERO em dashes (`—`), ZERO `tracking-*` or `font-mono` on Persian text, ZERO `npm install`, ZERO Prisma/schema edits, ZERO changes to `src/components/vendor/**`.
+
+### Verification
+- Run `npm run check:blog`, `npm run typecheck`, AND `npm run build`. All must PASS.
+
+---
+
+## TASK 6.2: Phase 6 Final Production Audit, `stageshow` Checks & Launch Readiness
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** `.agents/skills/stageshow/scripts/class-clash.mjs`, `.agents/skills/stageshow/scripts/layout.mjs` (inspection & execution only), `.agents/skills/antislop-code/SKILL.md`
+> - **DISABLED SKILLS:** `antislop-pixel`, global `stageshow` prose docs
+
+### Allowed Scope
+- EDIT ONLY IF REAL DEFECTS ARE FOUND: affected files under `src/**` (STRICTLY EXCLUDING `src/components/vendor/**`), `next.config.ts`, `package.json`, `.env.example`
+- REMOVE (if any stray temp files exist in root): `audit-*.mjs`, `check-details*.mjs`, `verify-*.mjs`, `*.png`, `DEBUG.md`
+
+### Exact Instructions
+1. **Run Stageshow Class-Clash Check:**
+   - Inspect `.agents/skills/stageshow/scripts/class-clash.mjs` first to confirm its CLI usage, then run it across `src/` (excluding `src/components/vendor/**`). Fix any conflicting Tailwind utility classes found in app code.
+   - Inspect `.agents/skills/stageshow/scripts/layout.mjs`; run it ONLY if it executes cleanly against a local build without needing manual setup (if it requires unavailable deps, note it briefly and do not stall).
+2. **Verify Production & Vercel Deployment Invariants:**
+   - **`next.config.ts`:** Confirm BOTH (a) `outputFileTracingIncludes` includes `./content/blog/**/*` for blog routes AND (b) `html2canvas` -> `html2canvas-pro` aliasing is preserved in BOTH `webpack` and `turbopack.resolveAlias`.
+   - **`package.json`:** Confirm `"postinstall": "prisma generate"` and `"build"` runs `prisma generate`, `npm run check:blog`, and `node scripts/next-build.mjs`.
+   - **`.env.example`:** Confirm all 4 required environment variables are cleanly documented (`DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CRYPTO_WEBHOOK_SECRET`) with zero real secrets committed.
+   - **Security Quick Check:** Confirm zero `passwordHash` or `keyHash` leaks in API responses/props, `/api/billing/crypto/simulate` strictly blocks `NODE_ENV === "production"`, and blog drafts stay hidden in production.
+   - **Repo Hygiene:** Check `git status` and ensure no untracked temporary scripts, screenshots, or stale debug files pollute the repository root.
+3. **Final Full Verification Suite:**
+   - Run `npm run check:blog`, `npm run typecheck`, AND `npm run build`. All three must PASS cleanly.
+   - Output a concise Launch Readiness checklist (max 6 bullets) followed by the exact 4-line `AGENTS.md` report.

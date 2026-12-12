@@ -137,6 +137,15 @@ export interface Dictionary {
   };
   auth: {
     brandTagline: string;
+    social: {
+      googleLogin: string;
+      googleRegister: string;
+      githubLogin: string;
+      githubRegister: string;
+      divider: string;
+      googlePreviewToast: string;
+      githubPreviewToast: string;
+    };
     login: {
       pageTitle: string;
       heading: string;
@@ -754,6 +763,17 @@ const dictionaries: Record<Locale, Dictionary> = {
     },
     auth: {
       brandTagline: "پنل API و تسویه رمزارز",
+      social: {
+        googleLogin: "ورود با گوگل",
+        googleRegister: "ثبت‌نام با گوگل",
+        githubLogin: "ورود با گیت‌هاب",
+        githubRegister: "ثبت‌نام با گیت‌هاب",
+        divider: "یا ادامه با ایمیل",
+        googlePreviewToast:
+          "ورود با حساب گوگل در این نسخه آزمایشی فعال نیست؛ لطفاً با ایمیل و رمز عبور ادامه دهید.",
+        githubPreviewToast:
+          "ورود با حساب گیت‌هاب در این نسخه آزمایشی فعال نیست؛ لطفاً با ایمیل و رمز عبور ادامه دهید.",
+      },
       login: {
         pageTitle: "ورود به حساب | نکسوس ای‌آی",
         heading: "ورود به حساب کاربری",
@@ -1375,6 +1395,17 @@ const dictionaries: Record<Locale, Dictionary> = {
     },
     auth: {
       brandTagline: "AI API & Crypto Billing",
+      social: {
+        googleLogin: "Continue with Google",
+        googleRegister: "Continue with Google",
+        githubLogin: "Continue with GitHub",
+        githubRegister: "Continue with GitHub",
+        divider: "Or continue with email",
+        googlePreviewToast:
+          "Google sign-in is disabled in this preview; please continue with email and password.",
+        githubPreviewToast:
+          "GitHub sign-in is disabled in this preview; please continue with email and password.",
+      },
       login: {
         pageTitle: "Sign in | NexusAI",
         heading: "Sign in to your account",

@@ -1,0 +1,119 @@
+"use client";
+
+import { toast } from "sonner";
+import type { Dictionary } from "@/lib/i18n";
+
+interface SocialAuthButtonsProps {
+  mode: "login" | "register";
+  copy: Dictionary["auth"]["social"];
+  onFallbackToEmail?: () => void;
+}
+
+const SOCIAL_BUTTON_CLASS =
+  "inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-[#16161a] px-3.5 text-sm font-medium text-zinc-100 transition-colors hover:border-white/25 hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 motion-reduce:transition-none";
+
+function GoogleMark() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="size-[18px] shrink-0"
+    >
+      <path
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+        fill="#4285F4"
+      />
+      <path
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+        fill="#34A853"
+      />
+      <path
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+        fill="#FBBC05"
+      />
+      <path
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+        fill="#EA4335"
+      />
+    </svg>
+  );
+}
+
+function GithubMark() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className="size-[18px] shrink-0"
+    >
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Renders preview Google and GitHub auth triggers above credential forms.
+ * Keeps preview flows honest via toast feedback and email-field focus fallback.
+ */
+export function SocialAuthButtons({
+  mode,
+  copy,
+  onFallbackToEmail,
+}: SocialAuthButtonsProps) {
+  const providers = [
+    {
+      id: "google",
+      label: mode === "login" ? copy.googleLogin : copy.googleRegister,
+      toastMessage: copy.googlePreviewToast,
+      icon: <GoogleMark />,
+    },
+    {
+      id: "github",
+      label: mode === "login" ? copy.githubLogin : copy.githubRegister,
+      toastMessage: copy.githubPreviewToast,
+      icon: <GithubMark />,
+    },
+  ] as const;
+
+  function handlePreviewClick(message: string) {
+    toast.info(message, { id: "social-auth-preview" });
+    onFallbackToEmail?.();
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {providers.map((provider) => (
+          <button
+            key={provider.id}
+            type="button"
+            onClick={() => handlePreviewClick(provider.toastMessage)}
+            className={SOCIAL_BUTTON_CLASS}
+          >
+            {provider.icon}
+            <span>{provider.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+        <span className="shrink-0 text-xs font-medium text-zinc-400">
+          {copy.divider}
+        </span>
+        <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+      </div>
+    </div>
+  );
+}

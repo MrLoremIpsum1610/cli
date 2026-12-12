@@ -15,6 +15,7 @@ import {
   resolveAuthResponseError,
   type AuthApiErrorPayload,
 } from "@/components/auth/auth-shell";
+import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { QuixLoader } from "@/components/vendor/quix";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,7 @@ export function LoginForm({ locale, dict }: LoginFormProps) {
     register,
     handleSubmit,
     setError,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -119,6 +121,12 @@ export function LoginForm({ locale, dict }: LoginFormProps) {
       noValidate
       className="flex flex-col gap-5"
     >
+      <SocialAuthButtons
+        mode="login"
+        copy={dict.auth.social}
+        onFallbackToEmail={() => setFocus("email")}
+      />
+
       {formError ? (
         <div
           role="alert"
