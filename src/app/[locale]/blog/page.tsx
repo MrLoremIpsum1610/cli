@@ -1,8 +1,29 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getBlogPosts } from "@/lib/blog";
+import { BlogIndex } from "@/components/blog/blog-index";
+import { getBlogMessages } from "@/components/blog/messages";
+import { getBlogPosts, getCategories } from "@/lib/blog";
 import { getDirection, isValidLocale } from "@/lib/i18n";
 
-/** Temporary minimal server index route verifying blog filesystem loading. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+
+  if (!isValidLocale(locale)) {
+    return { title: "Blog" };
+  }
+
+  const messages = getBlogMessages(locale);
+  return {
+    title: messages.meta.title,
+    description: messages.meta.description,
+  };
+}
+
+/** Portable bilingual blog index route. */
 export default async function BlogIndexPage({
   params,
 }: {
@@ -16,26 +37,16 @@ export default async function BlogIndexPage({
 
   const dir = getDirection(locale);
   const posts = getBlogPosts(locale);
+  const categories = getCategories(locale);
 
   return (
-    <main dir={dir} className="mx-auto max-w-4xl px-4 py-12 text-foreground">
-      <h1 className="text-2xl font-semibold">
-        {locale === "fa" ? "مقاله‌ها" : "Blog"}
-      </h1>
-      <ul className="mt-6 space-y-4">
-        {posts.map((post) => (
-          <li
-            key={post.slug}
-            className="rounded-xl border border-white/10 bg-[#121215] p-4"
-          >
-            <h2 className="text-lg font-medium">{post.title}</h2>
-            <p className="mt-1 text-sm text-zinc-400">{post.summary}</p>
-            <p className="mt-2 text-xs text-zinc-500">
-              {post.category.label} | {post.date}
-            </p>
-          </li>
-        ))}
-      </ul>
+    <main dir={dir} className="min-h-[calc(100dvh-4rem)] bg-canvas text-foreground">
+      <BlogIndex
+        locale={locale}
+        dir={dir}
+        posts={posts}
+        categories={categories}
+      />
     </main>
   );
 }
