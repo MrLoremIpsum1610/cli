@@ -1,0 +1,34 @@
+[
+  {
+    "id": "guides",
+    "label": {
+      "fa": "راهنماها",
+      "en": "Guides"
+    },
+    "color": "emerald"
+  },
+  {
+    "id": "engineering",
+    "label": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "color": "sky"
+  },
+  {
+    "id": "architecture",
+    "label": {
+      "fa": "معماری",
+      "en": "Architecture"
+    },
+    "color": "violet"
+  },
+  {
+    "id": "notes",
+    "label": {
+      "fa": "یادداشت‌ها",
+      "en": "Notes"
+    },
+    "color": "amber"
+  }
+]

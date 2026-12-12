@@ -234,3 +234,169 @@ Do NOT install all packages upfront. Install ONLY the packages explicitly listed
 
 ---
 
+---
+
+## TASK 5.1: Portable File-Based Blog — Content Structure, Template & Pre-Build Validator
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** NONE (pure content scaffolding & Node ESM validator)
+> - **DISABLED SKILLS:** ALL custom skills (`stageshow`, `modern-web-guidance`, `antislop*`)
+> - **SKILL TRANSITION:** Entering Phase 5 (File-Based Portable Blog). Zero UI skills needed yet.
+
+### Allowed Scope
+- REMOVE (if present): legacy blog attempts (`src/content/blog/**`, old `src/components/blog/**`, old `src/app/[locale]/blog/**`, old `src/lib/blog*.ts`)
+- CREATE: `content/blog/categories.json`, `content/blog/README.md`, `content/blog/_template/fa.md`, `content/blog/_template/en.md`, `content/blog/how-this-blog-works/fa.md`, `content/blog/how-this-blog-works/en.md`, `content/blog/bilingual-rtl-ltr-direction/fa.md`, `content/blog/bilingual-rtl-ltr-direction/en.md`, `scripts/check-blog.mjs`
+- EDIT: `package.json` (wire `check:blog` script and run it before `next-build.mjs` inside `build`, preserving `prisma generate`)
+
+### Exact Instructions
+1. **Clean Legacy Attempt:** Remove any previous `src/content/blog/*.ts`, old blog components, old blog routes, or old `src/lib/blog.ts` so zero dead code remains.
+2. **Categories Single Source of Truth (`content/blog/categories.json`):**
+   - Define categories ONLY here as an array of `{ id, label: { fa, en }, color }` where `color` is strictly one of `"emerald" | "sky" | "violet" | "amber"`. Never hardcode categories anywhere in code.
+3. **Authoring Guide & Template:**
+   - `content/blog/README.md`: short, practical Persian guide explaining folder structure (`content/blog/<slug>/fa.md` and/or `en.md`), folders prefixed with `_` being ignored, required/optional YAML frontmatter fields, drafts, and running `npm run check:blog`.
+   - `content/blog/_template/fa.md` and `en.md`: copy-ready starter files showing all required and optional frontmatter keys and clean `##` / `###` body structure.
+4. **Two Honest Sample Articles ONLY (`fa.md` + `en.md`):**
+   - Article 1 (`how-this-blog-works`): briefly explains how this file-based Markdown blog template works (adding files = publishing, frontmatter validation, zero DB). Tagged `"نمونه"` / `"Sample"`. Set `featured: true`.
+   - Article 2 (`bilingual-rtl-ltr-direction`): briefly explains the Persian RTL + English LTR mixed text-direction problem with a small code block and table. Tagged `"نمونه"` / `"Sample"`.
+   - Zero NexusAI branding, zero invented metrics/customers/benchmarks, zero copied external text, zero em dashes (`—`), natural Persian.
+   - Frontmatter rules:
+     * Required: `title`, `summary`, `date` (`YYYY-MM-DD`), `category` (valid id from `categories.json`), `tags` (1 to 4 non-empty strings).
+     * Optional: `updated` (`YYYY-MM-DD`), `author`, `featured` (boolean), `draft` (boolean), `sourceName`, `sourceUrl` (http/https), `license`.
+     * Body: `##` and `###` only; NEVER `# H1` in body; NEVER place headings inside blockquotes (`> ## ...`).
+5. **Validator Script (`scripts/check-blog.mjs` — pure Node ESM, under ~200 lines):**
+   - Parse frontmatter with pre-installed `gray-matter` (normalize YAML unquoted `Date` objects to UTC `YYYY-MM-DD` strings).
+   - Ignore directories starting with `_`.
+   - Validate: `categories.json` schema, every article's required/optional fields, valid `YYYY-MM-DD` dates, existing `category` id, tag count 1..4, valid `sourceUrl` if present, NO `# H1` in body (outside fenced code blocks), NO `##`/`###` inside blockquotes, and max ONE `featured: true` among **published (`draft !== true`)** articles per language (`fa` and `en` checked separately).
+   - Print clear, plain English error messages naming the exact file path and exit with code `1` on any failure.
+6. **Wire `package.json`:** Add `"check:blog": "node scripts/check-blog.mjs"` and run it inside `"build"` right before `node scripts/next-build.mjs` (keep `prisma generate` intact).
+
+### Hard Rules
+- `gray-matter` is ALREADY installed. NEVER run `npm install`.
+- NEVER touch `src/components/vendor/**`. Keep every file under ~200 lines.
+
+### Verification
+- Run `npm run check:blog`, `npm run typecheck`, AND `npm run build`. All must PASS.
+
+---
+
+## TASK 5.2: Portable Blog Library (`src/lib/blog*`) & Vercel Serverless File Tracing
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** NONE (pure TypeScript library, Bidi parser & Next.js config)
+> - **DISABLED SKILLS:** ALL custom skills
+
+### Allowed Scope
+- CREATE: `src/lib/blog.ts` (and modular helpers under `src/lib/blog-*.ts` if needed to keep every file under ~200 lines), temporary minimal `src/app/[locale]/blog/page.tsx`
+- EDIT: `next.config.ts` (add Next.js file-tracing config ONLY — preserve existing `webpack` and `turbopack.resolveAlias` intact)
+
+### Exact Instructions
+1. **Modular Portable Library (`src/lib/blog.ts` + helpers like `src/lib/blog-schema.ts`, `src/lib/blog-bidi.ts`):**
+   - ZERO NexusAI brand strings anywhere so the module is 100% reusable across projects.
+   - Read from `path.join(process.cwd(), "content", "blog")` via `node:fs`, parse with `gray-matter`, validate with `zod`, normalizing YAML `Date` objects to UTC `YYYY-MM-DD` strings.
+   - Hide drafts (`draft: true`) everywhere when `process.env.NODE_ENV === "production"`: index list, slug lookup (return `null`), `otherLocales`, `getAdjacentPosts`, and `getAllBlogSlugs`.
+   - Reading time computed automatically (`Math.max(1, Math.ceil(words / 200))`).
+   - Export:
+     * `getCategories(locale)`
+     * `getBlogPosts(locale)` (sorted newest first by `date`)
+     * `getBlogPostBySlug(locale, slug)` (includes `headings` and `otherLocales`)
+     * `getAdjacentPosts(locale, slug)` (newer / older)
+     * `getAllBlogSlugs()`
+     * `extractMarkdownHeadings(markdown)`: ignore fenced code blocks (` ``` ` / `~~~`), parse `##` and `###` only, strip inline Markdown (`**`, `*`, `` ` ``, `[label](url)`) **without gluing adjacent Persian/English words together**, and generate Unicode-safe (`\p{L}\p{N}`) unique deduplicated IDs. This is the **ONLY** place that creates heading IDs.
+     * `segmentBidiText(text)`: return `{ text: string; isLtr: boolean }[]`. Group consecutive Latin words, digits, dots, hyphens, slashes, and version strings into ONE unified LTR run (e.g., `"Next.js App Router"`, `"Tailwind CSS v4"`, `"HMAC-SHA256"`). Joining `segments.map(s => s.text).join("")` MUST reproduce the exact input string verbatim.
+2. **Vercel Serverless File Tracing (`next.config.ts`):**
+   - Inspect `node_modules/next/dist/server/config-shared.d.ts` FIRST to confirm the exact Next.js 16 option name (`outputFileTracingIncludes`) and shape. Do NOT guess; if unclear, stop and write `DEBUG.md`.
+   - Include `./content/blog/**/*` for `/[locale]/blog` and `/[locale]/blog/[slug]` routes while STRICTLY preserving the existing `webpack` and `turbopack.resolveAlias` (`html2canvas` -> `html2canvas-pro`) configuration.
+3. **Temporary Build-Green Route (`src/app/[locale]/blog/page.tsx`):**
+   - Add a minimal plain server list page calling `getBlogPosts(locale)` so the build proves end-to-end compilation and filesystem reads before UI work begins.
+
+### Hard Rules
+- NEVER run `npm install`. NEVER touch `src/components/vendor/**`. Keep every file under ~200 lines.
+
+### Verification
+- Run `npm run check:blog`, `npm run typecheck`, AND `npm run build`. All must PASS.
+
+---
+
+## TASK 5.3: Portable Blog Index UI (`/[locale]/blog`)
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md` (Mode 1: DURING), `~/.agents/skills/modern-web-guidance`, `.agents/skills/stageshow/references/craft.md`
+> - **DISABLED SKILLS:** `antislop-copywriting`, `antislop-layoutmobile`, `antislop-code`, `antislop-pixel`, other `stageshow` files
+> - **SKILL TRANSITION:** Start a FRESH chat for Phase 5 UI. Apply `antislop-ui` Mode 1 automatically without asking.
+
+### Allowed Scope
+- CREATE: `src/components/blog/messages.ts`, `src/components/blog/category-styles.ts`, `src/components/blog/bidi-text.tsx`, `src/components/blog/blog-index.tsx`
+- EDIT: `src/app/[locale]/blog/page.tsx` (replace temporary plain list with full Blog Index)
+
+### Exact Instructions
+1. **Self-Contained Portable Modules (ZERO NexusAI branding, every file under ~200 lines):**
+   - `src/components/blog/messages.ts`: portable FA/EN UI copy for both Index and Reader (natural Persian, zero em dashes `—`). Do NOT dump portable blog strings into project-specific `src/lib/i18n.ts`.
+   - `src/components/blog/category-styles.ts`: static literal Tailwind v4 class dictionary mapping `"emerald" | "sky" | "violet" | "amber"` to complete badge/border/pill classes (NEVER interpolate `` `bg-${color}-500` `` dynamically — Tailwind v4 drops dynamic classes!).
+   - `src/components/blog/bidi-text.tsx`: renders `segmentBidiText(text)` wrapping LTR segments in `<bdi dir="ltr" className="inline-block">`. Pass ALL titles, summaries, and tags through `<BidiText/>`.
+2. **Blog Index (`src/components/blog/blog-index.tsx` & `src/app/[locale]/blog/page.tsx`):**
+   - Match the site's dark architectural system (`#09090b` canvas, `#121215` elevated cards, `border-white/10`, `min-h-11` tap targets, `min-w-0` shrink guards, zero horizontal overflow at `375px`, no stock images, no glowing blobs, no eyebrow pill above `<h1>`).
+   - NEVER apply `tracking-*` (`tracking-tight`, `tracking-wide`, etc.) or `font-mono` to Persian text.
+   - **Featured Card:** Render ONLY when no category filter and no search query are active; NEVER duplicate it in the card grid below. Use a balanced asymmetric 2-part dark card (`lg:grid-cols-12`: 8-col headline/summary/read cue + 4-col metadata/tags sidebar separated by `border-t lg:border-t-0 lg:border-s border-white/10`).
+   - **Filters & Search:** Category pills with live counts (colors strictly from `categories.json` via `category-styles.ts`) + instant search input normalizing Arabic `ي`/`ك` to Persian `ی`/`ک` (with working Clear button).
+   - **Counter:** Live `"Showing X of N"` / `"نمایش X از N مقاله"` readout that counts the featured article as well.
+   - **2-Column Card Grid (`md:grid-cols-2 gap-6`, 1-col on mobile):** Each card is ONE single `<Link>` surface with NO nested `<button>` or `<a>` inside (tags are plain `<span>` elements).
+   - **Dates & Empty States:** Format dates with Persian calendar (`fa-IR-u-ca-persian`) for `fa` and Gregorian for `en`. Provide clean empty states for both "no results matching filter/search" (with working Reset button) and "zero articles published".
+
+### Hard Rules
+- NEVER run `npm install`. NEVER read or edit `src/components/vendor/**`. Keep every file under ~200 lines.
+
+### Verification
+- Run `npm run check:blog`, `npm run typecheck`, AND `npm run build`. All must PASS.
+
+---
+
+## TASK 5.4: Portable Article Reader UI (`/[locale]/blog/[slug]`)
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md` (Mode 1: DURING), `~/.agents/skills/modern-web-guidance`, `.agents/skills/stageshow/references/craft.md`
+> - **DISABLED SKILLS:** `antislop-copywriting`, `antislop-layoutmobile`, `antislop-code`, `antislop-pixel`, other `stageshow` files
+
+### Allowed Scope
+- CREATE: `src/components/blog/code-block.tsx`, `src/components/blog/markdown-article.tsx`, `src/components/blog/article-toc.tsx`, `src/components/blog/reading-progress.tsx`, `src/components/blog/article-reader.tsx`, `src/app/[locale]/blog/[slug]/page.tsx`
+- EDIT: `src/components/blog/messages.ts` (if any reader string needs refinement)
+
+### Exact Instructions
+1. **Route & 404 Safety (`src/app/[locale]/blog/[slug]/page.tsx`):**
+   - Validate `locale` and call `getBlogPostBySlug(locale, slug)`; if `null` (unknown slug or production draft), call `notFound()`.
+   - Export `generateMetadata` with the post's title and summary.
+2. **Sanitized Markdown Renderer (`markdown-article.tsx` & `code-block.tsx`, under ~200 lines each):**
+   - Use pre-installed `react-markdown`, `remark-gfm`, and `rehype-sanitize` (default schema).
+   - **Strict-Mode Safe Heading ID Assignment:** `h2` and `h3` components MUST NOT generate IDs themselves; instead instantiate a fresh per-render local cursor (`let headingCursor = 0;`) inside the render body (NEVER `useRef` or module-level state) and assign `id={headings[headingCursor++]?.id}` in order, with `scroll-mt-24` on every `<h2>`/`<h3>`.
+   - **Subtle Readable Inline Code:** Style inline `<code>` lightly WITHOUT clunky heavy bordered boxes (`dir="ltr" className="inline-block rounded bg-white/[0.08] px-1.5 py-0.5 font-mono text-[0.875em] text-emerald-300"`) so Persian paragraphs read smoothly.
+   - **Fenced Code Blocks (`code-block.tsx`):** Strictly `dir="ltr"`, clean dark surface (`bg-[#0d0d10] border border-white/10 rounded-xl`), language label, and working Copy button (`min-h-11`, `aria-live="polite"` feedback).
+   - Wrap GFM `<table>` inside a horizontally scrollable container (`overflow-x-auto`); set `max-w-full h-auto rounded-xl` on images.
+3. **Article Layout & Interactive Chrome (`article-reader.tsx`, `article-toc.tsx`, `reading-progress.tsx`):**
+   - **Header:** Back to blog link, category badge (`category-styles.ts`), single `<h1>` (`<BidiText/>`, zero `tracking-*` on Persian), formatted date (and optional `updated`), reading time, optional `author`, tags, `"Also available in"` link when `otherLocales` is non-empty, and a clean source/license attribution line when `sourceName`/`sourceUrl`/`license` exist.
+   - **Reading Progress Bar (`reading-progress.tsx`):** Thin top bar tracking scroll progress, respecting `prefers-reduced-motion: reduce`.
+   - **Reading Column + Sticky TOC (`article-toc.tsx`):** Main reading column constrained to `max-w-[68ch]`, paired with a sticky desktop TOC sidebar highlighting the active section via `IntersectionObserver`. All TOC labels pass through `<BidiText/>`.
+   - **Footer Navigation:** Newer / Older article navigation cards at the bottom (`getAdjacentPosts`).
+   - **Verification Check:** Confirm programmatically or by inspection that for every TOC link in `post.headings`, a rendered `<h2>`/`<h3>` with the exact matching `id` exists on the page.
+
+### Hard Rules
+- NEVER run `npm install`. NEVER read or edit `src/components/vendor/**`. Keep every file under ~200 lines. ZERO NexusAI branding inside `src/components/blog/**`.
+
+### Verification
+- Run `npm run check:blog`, `npm run typecheck`, AND `npm run build`. All must PASS.
+
+---
+
+## TASK 5.5: Phase 5 Visual Check & Anti-Slop Audit (`/[locale]/blog` & `/[locale]/blog/[slug]`)
+
+> 🚦 **MANAGED CUSTOM SKILL GATE:**
+> - **ACTIVE SKILLS:** `.agents/skills/antislop-ui/SKILL.md`, `.agents/skills/antislop-copywriting/SKILL.md`, `.agents/skills/antislop-layoutmobile/SKILL.md`, `.agents/skills/antislop-code/SKILL.md`
+> - **DISABLED SKILLS:** `stageshow`, `antislop-pixel`
+> - **SKILL TRANSITION:** Start a FRESH chat. Automatically use **Mode 2 (AFTER)** — output prioritized numbered findings list ONLY for Phase 5 files and wait for Architect approval before editing.
+
+### Allowed Scope
+- EDIT ONLY (after approval): `content/blog/**`, `src/lib/blog*.ts`, `src/components/blog/**`, `src/app/[locale]/blog/**`
+
+### Audit Focus
+- Verify zero Bidi phrase reversals (`Next.js App Router`, `Tailwind CSS v4`, `HMAC-SHA256`), zero glued TOC words, zero dynamic Tailwind color drops, 100% TOC-to-heading ID match, zero `375px` horizontal overflow, and natural Persian copy.
+
+### Verification
+- Run `npm run check:blog`, `npm run typecheck`, AND `npm run build`. All must PASS.

@@ -43,7 +43,8 @@
   },
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "prisma generate && node scripts/next-build.mjs",
+    "check:blog": "node scripts/check-blog.mjs",
+    "build": "prisma generate && node scripts/check-blog.mjs && node scripts/next-build.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate"
