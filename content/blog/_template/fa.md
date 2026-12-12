@@ -10,6 +10,7 @@ draft: true
 featured: false
 # updated: "2026-12-12"
 # author: "نام نویسنده"
+# cover: "/blog/example-cover.svg"
 # sourceName: "نام منبع"
 # sourceUrl: "https://example.com/original-post"
 # license: "CC BY 4.0"

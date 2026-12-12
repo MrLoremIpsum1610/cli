@@ -3,6 +3,7 @@ title: "How This File-Based Blog Works"
 summary: "A brief overview of the folder-based Markdown structure, frontmatter validation, and database-free publishing workflow."
 date: "2026-12-12"
 category: "guides"
+cover: "/blog/how-this-blog-works.svg"
 tags:
   - "Sample"
   - "Markdown"

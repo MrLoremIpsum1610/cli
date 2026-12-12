@@ -3,6 +3,7 @@ title: "Handling Mixed RTL and LTR Direction in Bilingual Articles"
 summary: "Why mixing English technical terms into Persian prose breaks word order and how Bidi isolation keeps both readable."
 date: "2026-12-10"
 category: "engineering"
+cover: "/blog/bilingual-rtl-ltr.svg"
 tags:
   - "Sample"
   - "Bidi"

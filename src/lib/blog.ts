@@ -89,6 +89,7 @@ function readPostFile(
       category: localizeCategory(categoryEntry, locale),
       tags: fm.tags,
       author: fm.author,
+      cover: fm.cover,
       featured: fm.featured,
       draft: fm.draft,
       readingTimeMinutes: computeReadingTime(parsed.content),

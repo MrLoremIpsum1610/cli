@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar, Clock, User } from "lucide-react";
 import { ArticleToc } from "@/components/blog/article-toc";
 import { BidiText } from "@/components/blog/bidi-text";
 import { getCategoryStyle } from "@/components/blog/category-styles";
+import { CoverFrame } from "@/components/blog/cover-frame";
 import { formatBlogDate, getBlogMessages } from "@/components/blog/messages";
 import { ReadingProgress } from "@/components/blog/reading-progress";
 import type { AdjacentBlogPosts, BlogLocale, BlogPost } from "@/lib/blog-schema";
@@ -17,11 +18,10 @@ interface ArticleReaderProps {
   children: ReactNode;
 }
 
-/** Portable editorial article layout with reading progress, TOC, and adjacent navigation. */
+/** Portable editorial article layout with breadcrumb header, optional cover, TOC, and adjacent links. */
 export function ArticleReader({ locale, dir, post, adjacent, children }: ArticleReaderProps) {
   const messages = getBlogMessages(locale);
   const numFmt = new Intl.NumberFormat(locale === "fa" ? "fa-IR" : "en-US");
-  const BackChevron = dir === "rtl" ? ChevronRight : ChevronLeft;
   const catStyle = getCategoryStyle(post.category.color);
   const hasAttribution = Boolean(post.sourceName || post.sourceUrl || post.license);
   const adjacentItems = [
@@ -32,22 +32,19 @@ export function ArticleReader({ locale, dir, post, adjacent, children }: Article
   return (
     <>
       <ReadingProgress targetId="blog-article-body" dir={dir} />
-      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16 lg:px-8">
         <article className="text-start">
           <header className="border-b border-white/10 pb-8">
-            <Link
-              href={`/${locale}/blog`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg py-1.5 text-sm font-medium text-zinc-300 transition-colors hover:text-zinc-50 motion-reduce:transition-none"
-            >
-              <BackChevron className="size-4 shrink-0" aria-hidden="true" />
-              <span>{messages.reader.backToBlog}</span>
-            </Link>
-
-            <div className="mt-5">
-              <span className={cn("inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-medium", catStyle.badge)}>
-                {post.category.label}
+            <nav aria-label={messages.reader.breadcrumbAriaLabel} className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-400 sm:text-sm">
+              <Link href={`/${locale}/blog`} className="inline-flex min-h-11 items-center text-zinc-300 transition-colors hover:text-zinc-50 motion-reduce:transition-none">
+                {messages.reader.breadcrumbBlog}
+              </Link>
+              <span aria-hidden="true" className="text-zinc-600">/</span>
+              <span className="inline-flex items-center gap-2 text-zinc-200">
+                <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", catStyle.dot)} />
+                <span>{post.category.label}</span>
               </span>
-            </div>
+            </nav>
 
             <h1 className={cn("mt-3 max-w-4xl text-2xl font-semibold text-zinc-50 sm:text-4xl [overflow-wrap:anywhere] [text-wrap:balance]", locale === "en" ? "leading-tight tracking-tight" : "leading-[1.4]")}>
               <BidiText text={post.title} locale={locale} />
@@ -57,32 +54,28 @@ export function ArticleReader({ locale, dir, post, adjacent, children }: Article
               <BidiText text={post.summary} locale={locale} />
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-5 text-xs text-zinc-400 sm:text-sm">
-              <span className="tabular-nums">
-                <span>{messages.reader.publishedAt}: </span>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-5 text-xs text-zinc-400 sm:text-sm tabular-nums">
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="size-4 shrink-0 text-zinc-400" aria-hidden="true" />
+                <span>{messages.reader.publishedAt}:</span>
                 <time dateTime={post.date} className="text-zinc-200">{formatBlogDate(post.date, locale)}</time>
               </span>
               {post.updated ? (
-                <>
-                  <span aria-hidden="true" className="text-zinc-600">·</span>
-                  <span className="tabular-nums">
-                    <span>{messages.reader.updatedAt}: </span>
-                    <time dateTime={post.updated} className="text-zinc-200">{formatBlogDate(post.updated, locale)}</time>
-                  </span>
-                </>
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="size-4 shrink-0 text-zinc-400" aria-hidden="true" />
+                  <span>{messages.reader.updatedAt}:</span>
+                  <time dateTime={post.updated} className="text-zinc-200">{formatBlogDate(post.updated, locale)}</time>
+                </span>
               ) : null}
-              <span aria-hidden="true" className="text-zinc-600">·</span>
-              <span className="tabular-nums text-zinc-200">
-                {messages.index.readingTime(numFmt.format(post.readingTimeMinutes))}
+              <span className="inline-flex items-center gap-1.5 text-zinc-200">
+                <Clock className="size-4 shrink-0 text-zinc-400" aria-hidden="true" />
+                <span>{messages.index.readingTime(numFmt.format(post.readingTimeMinutes))}</span>
               </span>
               {post.author ? (
-                <>
-                  <span aria-hidden="true" className="text-zinc-600">·</span>
-                  <span className="text-zinc-200">
-                    <span className="text-zinc-400">{messages.reader.authorLabel}: </span>
-                    <BidiText text={post.author} locale={locale} />
-                  </span>
-                </>
+                <span className="inline-flex items-center gap-1.5 text-zinc-200">
+                  <User className="size-4 shrink-0 text-zinc-400" aria-hidden="true" />
+                  <span><BidiText text={post.author} locale={locale} /></span>
+                </span>
               ) : null}
             </div>
 
@@ -131,6 +124,17 @@ export function ArticleReader({ locale, dir, post, adjacent, children }: Article
                   <span>{messages.reader.licenseLabel}: <span className="text-zinc-200"><BidiText text={post.license} locale={locale} /></span></span>
                 ) : null}
               </p>
+            ) : null}
+
+            {post.cover ? (
+              <div className="mt-8 max-w-3xl overflow-hidden rounded-2xl border border-white/10">
+                <CoverFrame
+                  cover={post.cover}
+                  alt={post.title}
+                  priority
+                  className="aspect-[16/9] max-h-[340px]"
+                />
+              </div>
             ) : null}
           </header>
 

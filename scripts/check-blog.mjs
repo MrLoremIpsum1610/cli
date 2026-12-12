@@ -40,6 +40,13 @@ function isValidHttpUrl(value) {
   }
 }
 
+function isValidCover(value) {
+  if (!isNonEmptyString(value)) return false;
+  const trimmed = value.trim();
+  if (trimmed.startsWith("/blog/")) return trimmed.length > 6 && !trimmed.includes("..");
+  return trimmed.startsWith("https://") && isValidHttpUrl(trimmed);
+}
+
 function loadCategories(errors) {
   const catPath = path.join(BLOG_ROOT, "categories.json");
   if (!fs.existsSync(catPath)) {
@@ -101,6 +108,9 @@ function validateFrontmatter(data, relPath, categoryIds, errors) {
   }
   if (data.sourceUrl !== undefined && !isValidHttpUrl(data.sourceUrl)) {
     errors.push(`${relPath}: Optional "sourceUrl" must be a valid http or https URL.`);
+  }
+  if (data.cover !== undefined && !isValidCover(data.cover)) {
+    errors.push(`${relPath}: Optional "cover" must start with "/blog/" or "https://".`);
   }
 }
 

@@ -92,7 +92,9 @@ export function ArticleToc({
                           : "text-zinc-300 hover:bg-white/5 hover:text-zinc-100"
                       )}
                     >
-                      <BidiText text={h.text} locale={locale} />
+                      <span className="min-w-0">
+                        <BidiText text={h.text} locale={locale} />
+                      </span>
                     </a>
                   </li>
                 );
@@ -128,7 +130,9 @@ export function ArticleToc({
                       : "border-white/10 text-zinc-400 hover:border-white/30 hover:text-zinc-100"
                   )}
                 >
-                  <BidiText text={h.text} locale={locale} />
+                  <span className="min-w-0">
+                    <BidiText text={h.text} locale={locale} />
+                  </span>
                 </a>
               </li>
             );

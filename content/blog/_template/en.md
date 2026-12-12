@@ -10,6 +10,7 @@ draft: true
 featured: false
 # updated: "2026-12-12"
 # author: "Author Name"
+# cover: "/blog/example-cover.svg"
 # sourceName: "Original Source"
 # sourceUrl: "https://example.com/original-post"
 # license: "CC BY 4.0"

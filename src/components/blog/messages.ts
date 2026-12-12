@@ -1,5 +1,7 @@
 import type { BlogLocale } from "@/lib/blog-schema";
 
+export type BlogSortOption = "newest" | "oldest" | "shortest";
+
 export interface BlogMessages {
   meta: {
     title: string;
@@ -11,9 +13,14 @@ export interface BlogMessages {
     searchLabel: string;
     searchPlaceholder: string;
     clearSearch: string;
-    categoriesAriaLabel: string;
-    allCategories: string;
+    allArticles: string;
+    categoriesHeading: string;
+    clearCategories: string;
+    sortHeading: string;
+    sortOptions: Record<BlogSortOption, string>;
+    clearAllFilters: string;
     featuredLabel: string;
+    featuredBadge: string;
     readArticle: string;
     readingTime: (formattedMinutes: string) => string;
     showingCount: (shown: string, total: string) => string;
@@ -24,6 +31,8 @@ export interface BlogMessages {
     resetFilters: string;
   };
   reader: {
+    breadcrumbBlog: string;
+    breadcrumbAriaLabel: string;
     backToBlog: string;
     publishedAt: string;
     updatedAt: string;
@@ -53,12 +62,21 @@ const messagesByLocale: Record<BlogLocale, BlogMessages> = {
       heading: "یادداشت‌ها و مقاله‌ها",
       subtitle: "مقاله‌ها و راهنماهای فنی به‌صورت مستقیم از فایل‌های Markdown منتشر می‌شوند.",
       searchLabel: "جست‌وجو در مقاله‌ها",
-      searchPlaceholder: "جست‌وجوی عنوان، خلاصه یا برچسب...",
+      searchPlaceholder: "جستجو در مقاله‌ها...",
       clearSearch: "پاک کردن عبارت جست‌وجو",
-      categoriesAriaLabel: "دسته‌بندی‌های بلاگ",
-      allCategories: "همه",
+      allArticles: "همه مقاله‌ها",
+      categoriesHeading: "دسته‌بندی",
+      clearCategories: "پاک کردن",
+      sortHeading: "مرتب‌سازی",
+      sortOptions: {
+        newest: "جدیدترین‌ها",
+        oldest: "قدیمی‌ترین‌ها",
+        shortest: "کوتاه‌ترین زمان مطالعه",
+      },
+      clearAllFilters: "پاک کردن فیلترها",
       featuredLabel: "مقاله ویژه",
-      readArticle: "خواندن مقاله",
+      featuredBadge: "ویژه",
+      readArticle: "مطالعه مقاله",
       readingTime: (minutes) => `${minutes} دقیقه مطالعه`,
       showingCount: (shown, total) => `نمایش ${shown} از ${total} مقاله`,
       emptyPublishedTitle: "هنوز مقاله‌ای منتشر نشده است",
@@ -70,15 +88,14 @@ const messagesByLocale: Record<BlogLocale, BlogMessages> = {
       resetFilters: "نمایش همه مقاله‌ها",
     },
     reader: {
+      breadcrumbBlog: "بلاگ",
+      breadcrumbAriaLabel: "مسیر صفحه",
       backToBlog: "بازگشت به بلاگ",
       publishedAt: "انتشار",
       updatedAt: "به‌روزرسانی",
       authorLabel: "نویسنده",
       alsoAvailableIn: "همچنین به زبان",
-      localeNames: {
-        fa: "فارسی",
-        en: "English",
-      },
+      localeNames: { fa: "فارسی", en: "English" },
       tocTitle: "فهرست مطالب",
       tocAriaLabel: "فهرست بخش‌های مقاله",
       sourceLabel: "منبع",
@@ -100,11 +117,20 @@ const messagesByLocale: Record<BlogLocale, BlogMessages> = {
       heading: "Articles & Notes",
       subtitle: "Technical notes and implementation guides published directly from Markdown files.",
       searchLabel: "Search articles",
-      searchPlaceholder: "Search titles, summaries, or tags...",
+      searchPlaceholder: "Search articles...",
       clearSearch: "Clear search query",
-      categoriesAriaLabel: "Blog categories",
-      allCategories: "All",
+      allArticles: "All articles",
+      categoriesHeading: "Categories",
+      clearCategories: "Reset",
+      sortHeading: "Sort by",
+      sortOptions: {
+        newest: "Newest first",
+        oldest: "Oldest first",
+        shortest: "Shortest read",
+      },
+      clearAllFilters: "Clear filters",
       featuredLabel: "Featured",
+      featuredBadge: "Featured",
       readArticle: "Read article",
       readingTime: (minutes) => `${minutes} min read`,
       showingCount: (shown, total) => `Showing ${shown} of ${total}`,
@@ -113,19 +139,18 @@ const messagesByLocale: Record<BlogLocale, BlogMessages> = {
         "Published articles will appear here as soon as Markdown posts are added to the content directory.",
       emptyFilteredTitle: "No matching articles found",
       emptyFilteredDescription:
-        "Try adjusting your search query or selected category, or reset filters to view all articles.",
+        "Try adjusting your search query or selected categories, or reset filters to view all articles.",
       resetFilters: "Reset filters",
     },
     reader: {
+      breadcrumbBlog: "Blog",
+      breadcrumbAriaLabel: "Breadcrumb",
       backToBlog: "Back to blog",
       publishedAt: "Published",
       updatedAt: "Updated",
       authorLabel: "Author",
       alsoAvailableIn: "Also available in",
-      localeNames: {
-        fa: "فارسی",
-        en: "English",
-      },
+      localeNames: { fa: "فارسی", en: "English" },
       tocTitle: "Table of contents",
       tocAriaLabel: "Article sections",
       sourceLabel: "Source",

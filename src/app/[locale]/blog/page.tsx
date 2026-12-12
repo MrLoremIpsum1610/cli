@@ -43,7 +43,6 @@ export default async function BlogIndexPage({
     <main dir={dir} className="min-h-[calc(100dvh-4rem)] bg-canvas text-foreground">
       <BlogIndex
         locale={locale}
-        dir={dir}
         posts={posts}
         categories={categories}
       />

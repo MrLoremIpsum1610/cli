@@ -55,6 +55,20 @@ function isHttpUrl(value: string): boolean {
   }
 }
 
+function isValidCoverPath(value: string): boolean {
+  if (value.startsWith("/blog/")) {
+    return value.length > "/blog/".length && !value.includes("..");
+  }
+  if (value.startsWith("https://")) {
+    try {
+      return new URL(value).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 export const categoryEntrySchema = z.object({
   id: z.string().trim().min(1),
   label: z.object({
@@ -74,6 +88,11 @@ export const frontmatterSchema = z.object({
   tags: z.array(z.string().trim().min(1)).min(1).max(4),
   updated: isoDateSchema.optional(),
   author: z.string().trim().min(1).optional(),
+  cover: z
+    .string()
+    .trim()
+    .refine(isValidCoverPath, 'cover must start with "/blog/" or "https://"')
+    .optional(),
   featured: z.boolean().optional().default(false),
   draft: z.boolean().optional().default(false),
   sourceName: z.string().trim().min(1).optional(),
@@ -110,6 +129,7 @@ export interface BlogPostSummary {
   category: BlogCategory;
   tags: string[];
   author?: string;
+  cover?: string;
   featured: boolean;
   draft: boolean;
   readingTimeMinutes: number;
