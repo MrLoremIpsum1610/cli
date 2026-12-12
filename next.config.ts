@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/\\[locale\\]/blog": ["./content/blog/**/*"],
+    "/\\[locale\\]/blog/\\[slug\\]": ["./content/blog/**/*"],
+  },
   turbopack: {
     resolveAlias: {
       html2canvas: "html2canvas-pro",
